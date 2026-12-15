@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+
+# Agent and tooling metadata
+.gemini
+.gemini/
+.superpowers
+.superpowers/
+
+# Environment and OS
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+npm-debug.log*
+pnpm-debug.log*

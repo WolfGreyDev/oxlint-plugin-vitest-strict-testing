@@ -1,0 +1,5 @@
+# Explicitly allow Gemini CLI access to internal directories ignored by git
+!.gemini
+!.gemini/
+!.superpowers
+!.superpowers/
