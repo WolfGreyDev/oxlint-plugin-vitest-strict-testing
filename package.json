@@ -1,0 +1,41 @@
+{
+  "name": "@wolfgreydev/oxlint-plugin-vitest-strict-testing",
+  "version": "0.0.0",
+  "description": "Oxlint plugin for Vitest with strict testing rules",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "oxlint --type-aware -c .oxlintrc.json",
+    "lint:fix": "oxlint --type-aware -c .oxlintrc.json --fix",
+    "format": "oxfmt",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "^1.98.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.98.0",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@oxlint/plugins": "^1.98.0"
+  }
+}
