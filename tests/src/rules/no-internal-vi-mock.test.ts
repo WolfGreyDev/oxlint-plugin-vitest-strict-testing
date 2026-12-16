@@ -1,0 +1,77 @@
+import process from "node:process";
+
+import { RuleTester } from "oxlint/plugins-dev";
+import { describe } from "vitest";
+
+import { noInternalViMockRule } from "../../../src/rules/no-internal-vi-mock.js";
+
+describe("no-internal-vi-mock", () => {
+  describe("noInternalViMockRule", () => {
+    const tester = new RuleTester({
+      cwd: process.cwd(),
+      languageOptions: {
+        parserOptions: {
+          lang: "ts",
+        },
+      },
+    });
+
+    tester.run("no-internal-vi-mock", noInternalViMockRule, {
+      valid: [
+        { code: "vi.mock('axios', () => ({}));", filename: "tests/example.test.ts" },
+        { code: "vi.mock('react', () => ({}));", filename: "tests/example.spec.ts" },
+        { code: "vi.mock('node:fs', () => ({}));", filename: "tests/example.test.tsx" },
+        { code: "vi.spyOn(TokenService, 'verify');", filename: "tests/example.test.ts" },
+        { code: "vi.fn();", filename: "tests/example.test.ts" },
+        { code: "other.mock('./local', () => ({}));", filename: "tests/example.test.ts" },
+        { code: "mock('./local', () => ({}));", filename: "tests/example.test.ts" },
+        { code: "vi['mock']('./local', () => ({}));", filename: "tests/example.test.ts" },
+        { code: "vi.mock();", filename: "tests/example.test.ts" },
+        { code: "vi.mock(dynamicVariable, () => ({}));", filename: "tests/example.test.ts" },
+        { code: "vi.mock(123, () => ({}));", filename: "tests/example.test.ts" },
+        { code: "vi.mock('#shared/services', () => ({}));", filename: "src/helper.ts" },
+        { code: "vi.mock('./local-helper', () => ({}));", filename: "tests/setup.ts" },
+        { code: "vi.mock('@/components/Modal', () => ({}));", filename: "src/services/foo.ts" },
+      ],
+      invalid: [
+        {
+          code: "vi.mock('./local-helper', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('../utils/parsers', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('@/components/Modal', () => ({}));",
+          filename: "tests/example.spec.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('~/utils/format', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('#shared/services', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('custom-prefix/models/token', () => ({}));",
+          filename: "tests/example.test.ts",
+          options: [{ internalPrefixes: ["custom-prefix/"] }],
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('internal-pkg/components/card', () => ({}));",
+          filename: "tests/example.test.tsx",
+          options: [{ internalPrefixes: ["internal-pkg/"] }],
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+      ],
+    });
+  });
+});
