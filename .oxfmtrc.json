@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "arrowParens": "always",
+  "singleAttributePerLine": true,
+  "endOfLine": "lf",
+  "sortImports": {
+    "partitionByNewline": true,
+    "newlinesBetween": false
+  },
+  "importOrder": ["^node:", "<THIRD_PARTY_MODULES>", "^../", "^./"],
+  "importOrderSeparation": true,
+  "importOrderSortSpecifiers": true,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "coverage/**",
+    "fixtures/**",
+    "pnpm-lock.yaml",
+    "CHANGELOG.md"
+  ]
+}

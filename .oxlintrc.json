@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": {
+    "typeAware": true,
+    "typeCheck": true
+  },
+  "env": {
+    "builtin": true
+  },
+  "extends": [
+    "./.oxlint/oxlintrc.base.json",
+    "./.oxlint/oxlintrc.node.json",
+    "./.oxlint/oxlintrc.vitest.json",
+    "./.oxlint/jsPlugins/wolfgrey-vitest-plugin.json"
+  ],
+  "ignorePatterns": [
+    "node_modules/",
+    "dist/",
+    "coverage/",
+    "fixtures/",
+    "*.config.*",
+    "tests/setup.*",
+    "**/*.d.ts"
+  ],
+  "settings": {
+    "vitest-strict-testing": {
+      "testDir": "tests/src",
+      "sourceDir": "src",
+      "e2eDir": "tests/e2e",
+      "exclude": ["**/*.d.ts", "**/index.ts", "src/rules/*.ts", "fixtures/**", "tests/setup.*"]
+    }
+  }
+}
