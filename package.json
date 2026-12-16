@@ -21,6 +21,7 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "prelint": "pnpm build",
     "lint": "oxlint --type-aware -c .oxlintrc.json",
     "lint:fix": "oxlint --type-aware -c .oxlintrc.json --fix",
     "format": "oxfmt",
@@ -30,7 +31,10 @@
     "@oxlint/plugins": "^1.98.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
+    "eslint-plugin-no-comments": "^1.2.1",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
