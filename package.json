@@ -2,6 +2,25 @@
   "name": "@wolfgreydev/oxlint-plugin-vitest-strict-testing",
   "version": "0.0.0",
   "description": "Oxlint plugin for Vitest with strict testing rules",
+  "license": "MIT",
+  "author": "Kim Skinner <kim@wolfgrey.dev>",
+  "homepage": "https://github.com/wolfgreydev/oxlint-plugin-vitest-strict-testing#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wolfgreydev/oxlint-plugin-vitest-strict-testing.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wolfgreydev/oxlint-plugin-vitest-strict-testing/issues"
+  },
+  "keywords": [
+    "oxlint",
+    "oxlint-plugin",
+    "vitest",
+    "testing",
+    "strict-testing",
+    "oxc",
+    "linter"
+  ],
   "type": "module",
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
