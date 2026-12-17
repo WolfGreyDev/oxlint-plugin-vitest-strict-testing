@@ -26,7 +26,7 @@ type NamedNode = ESTree.Node & {
 
 type WithParent = ESTree.Node & { readonly parent?: ESTree.Node };
 
-function isFunctionInit(node: ESTree.Node | null | undefined): boolean {
+function isFunctionInitializer(node: ESTree.Node | null | undefined): boolean {
   if (!node) {
     return false;
   }
@@ -70,11 +70,11 @@ export function handleNamedDeclaration(
 }
 
 function trackInternalVariable(
-  decl: ESTree.VariableDeclarator,
+  declaration: ESTree.VariableDeclarator,
   targets: Map<string, TargetMeta>,
 ): void {
-  if (isIdentifier(decl.id) && isFunctionInit(decl.init)) {
-    targets.set(decl.id.name, { node: decl, kind: "internal variable" });
+  if (isIdentifier(declaration.id) && isFunctionInitializer(declaration.init)) {
+    targets.set(declaration.id.name, { node: declaration, kind: "internal variable" });
   }
 }
 
@@ -86,77 +86,77 @@ export function handleInternalVariable(
   if (!checkInternalVariables || isExported(node)) {
     return;
   }
-  for (const decl of node.declarations) {
-    trackInternalVariable(decl, targets);
+  for (const declaration of node.declarations) {
+    trackInternalVariable(declaration, targets);
   }
 }
 
-function handleExportedFunction(decl: ESTree.Node, targets: Map<string, TargetMeta>): void {
-  if (isNamedNode(decl) && isIdentifier(decl.id)) {
-    targets.set(decl.id.name, { node: decl, kind: "exported function" });
+function handleExportedFunction(declaration: ESTree.Node, targets: Map<string, TargetMeta>): void {
+  if (isNamedNode(declaration) && isIdentifier(declaration.id)) {
+    targets.set(declaration.id.name, { node: declaration, kind: "exported function" });
   }
 }
 
-function handleExportedClass(decl: ESTree.Node, targets: Map<string, TargetMeta>): void {
-  if (isNamedNode(decl) && isIdentifier(decl.id)) {
-    targets.set(decl.id.name, { node: decl, kind: "exported class" });
+function handleExportedClass(declaration: ESTree.Node, targets: Map<string, TargetMeta>): void {
+  if (isNamedNode(declaration) && isIdentifier(declaration.id)) {
+    targets.set(declaration.id.name, { node: declaration, kind: "exported class" });
   }
 }
 
-function getExportedVarKind(
-  isFunc: boolean,
+function getExportedVariableKind(
+  isFunction: boolean,
   options: TargetHandlerOptions,
 ): TargetMeta["kind"] | null {
-  if (isFunc) {
+  if (isFunction) {
     return options.checkExports ? "exported function" : null;
   }
   return options.checkExportedVariables ? "exported variable" : null;
 }
 
 function trackExportedVariable(
-  decl: ESTree.VariableDeclarator,
+  declaration: ESTree.VariableDeclarator,
   targets: Map<string, TargetMeta>,
   options: TargetHandlerOptions,
 ): void {
-  if (!isIdentifier(decl.id)) {
+  if (!isIdentifier(declaration.id)) {
     return;
   }
-  const kind = getExportedVarKind(isFunctionInit(decl.init), options);
+  const kind = getExportedVariableKind(isFunctionInitializer(declaration.init), options);
   if (kind) {
-    targets.set(decl.id.name, { node: decl, kind });
+    targets.set(declaration.id.name, { node: declaration, kind });
   }
 }
 
 function handleExportedVariable(
-  decl: ESTree.VariableDeclaration,
+  declaration: ESTree.VariableDeclaration,
   targets: Map<string, TargetMeta>,
   options: TargetHandlerOptions,
 ): void {
-  for (const varDecl of decl.declarations) {
-    trackExportedVariable(varDecl, targets, options);
+  for (const variableDeclarator of declaration.declarations) {
+    trackExportedVariable(variableDeclarator, targets, options);
   }
 }
 
 function handleExportFunctionOrClass(
-  decl: ESTree.Declaration,
+  declaration: ESTree.Declaration,
   targets: Map<string, TargetMeta>,
 ): void {
-  if (decl.type === "FunctionDeclaration") {
-    handleExportedFunction(decl, targets);
-  } else if (decl.type === "ClassDeclaration") {
-    handleExportedClass(decl, targets);
+  if (declaration.type === "FunctionDeclaration") {
+    handleExportedFunction(declaration, targets);
+  } else if (declaration.type === "ClassDeclaration") {
+    handleExportedClass(declaration, targets);
   }
 }
 
 function handleExportDeclaration(
-  decl: ESTree.Declaration,
+  declaration: ESTree.Declaration,
   targets: Map<string, TargetMeta>,
   options: TargetHandlerOptions,
 ): void {
-  if (decl.type === "VariableDeclaration") {
-    handleExportedVariable(decl, targets, options);
+  if (declaration.type === "VariableDeclaration") {
+    handleExportedVariable(declaration, targets, options);
   } else if (options.checkExports) {
-    handleExportFunctionOrClass(decl, targets);
+    handleExportFunctionOrClass(declaration, targets);
   }
 }
 

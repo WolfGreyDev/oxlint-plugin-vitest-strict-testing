@@ -21,8 +21,8 @@ function resolveSourceFromTests(
 ): string {
   const testsIndex = normalized.indexOf(marker);
   const prefix = normalized.slice(0, testsIndex);
-  const relFromTests = normalized.slice(testsIndex + marker.length);
-  const dirName = path.dirname(relFromTests);
+  const relativeFromTests = normalized.slice(testsIndex + marker.length);
+  const dirName = path.dirname(relativeFromTests);
 
   return path.resolve(prefix || process.cwd(), dirName, targetFilename);
 }

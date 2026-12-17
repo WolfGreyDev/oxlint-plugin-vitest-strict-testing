@@ -8,7 +8,7 @@ const EXPORT_DEFAULT_REGEX = /export\s+default\s+([a-zA-Z0-9_]+)/g;
 const FUNCTION_REGEX = /(?:^|\n)(?:export\s+)?(?:async\s+)?function\s+([a-zA-Z0-9_]+)/g;
 const ARROW_REGEX =
   /(?:^|\n)(?:export\s+)?(?:const|let|var)\s+([a-zA-Z0-9_]+)\s*=\s*(?:async\s*)?(?:<[^>]*>\s*)?(?:\([^)]*\)|[a-zA-Z0-9_]+)\s*(?::(?:(?!const|let|var|export)[\s\S])*?)?\s*=>/g;
-const FN_EXPR_REGEX =
+const FUNCTION_EXPRESSION_REGEX =
   /(?:^|\n)(?:export\s+)?(?:const|let|var)\s+([a-zA-Z0-9_]+)\s*=\s*(?:async\s*)?(?:<[^>]*>\s*)?function/g;
 const CLASS_REGEX = /(?:^|\n)(?:export\s+)?(?:default\s+)?class\s+([a-zA-Z0-9_]+)/g;
 const METHOD_REGEX =
@@ -26,13 +26,13 @@ export function stripComments(code: string): string {
 }
 
 function collectRegexMatches(sourceCode: string, regex: RegExp, targets: Set<string>): void {
-  const reg = new RegExp(regex.source, regex.flags);
-  let match = reg.exec(sourceCode);
+  const regularExpression = new RegExp(regex.source, regex.flags);
+  let match = regularExpression.exec(sourceCode);
   while (match !== null) {
     if (!RESERVED_KEYWORDS.has(match[1])) {
       targets.add(match[1]);
     }
-    match = reg.exec(sourceCode);
+    match = regularExpression.exec(sourceCode);
   }
 }
 
@@ -41,7 +41,7 @@ function collectVariables(sourceCode: string, checkVariables: boolean, targets: 
     return;
   }
   collectRegexMatches(sourceCode, ARROW_REGEX, targets);
-  collectRegexMatches(sourceCode, FN_EXPR_REGEX, targets);
+  collectRegexMatches(sourceCode, FUNCTION_EXPRESSION_REGEX, targets);
 }
 
 function collectFunctions(

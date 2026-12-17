@@ -12,8 +12,8 @@ import {
 import type { Context, ESTree, Rule } from "@oxlint/plugins";
 
 function getDescribeTitle(node: ESTree.CallExpression): string {
-  const firstArg = node.arguments[0];
-  return getStringValue(firstArg) ?? "anonymous describe";
+  const firstArgument = node.arguments[0];
+  return getStringValue(firstArgument) ?? "anonymous describe";
 }
 
 type DescribeFrame = {

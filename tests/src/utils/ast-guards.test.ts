@@ -34,12 +34,12 @@ describe("ast-guards", () => {
     });
 
     test("returns false for non-node objects and primitives", () => {
-      const emptyObj: unknown = {};
-      const strVal: unknown = "identifier";
-      const numVal: unknown = 123;
-      expect(isIdentifier(emptyObj as Node)).toBe(false);
-      expect(isIdentifier(strVal as Node)).toBe(false);
-      expect(isIdentifier(numVal as Node)).toBe(false);
+      const emptyObject: unknown = {};
+      const stringValue: unknown = "identifier";
+      const numericValue: unknown = 123;
+      expect(isIdentifier(emptyObject as Node)).toBe(false);
+      expect(isIdentifier(stringValue as Node)).toBe(false);
+      expect(isIdentifier(numericValue as Node)).toBe(false);
     });
   });
 
@@ -66,10 +66,10 @@ describe("ast-guards", () => {
     });
 
     test("returns false for non-node objects and primitives", () => {
-      const emptyObj: unknown = {};
-      const boolVal: unknown = true;
-      expect(isMemberExpression(emptyObj as Node)).toBe(false);
-      expect(isMemberExpression(boolVal as Node)).toBe(false);
+      const emptyObject: unknown = {};
+      const booleanValue: unknown = true;
+      expect(isMemberExpression(emptyObject as Node)).toBe(false);
+      expect(isMemberExpression(booleanValue as Node)).toBe(false);
     });
   });
 
@@ -95,10 +95,10 @@ describe("ast-guards", () => {
     });
 
     test("returns false for non-node objects and primitives", () => {
-      const emptyObj: unknown = {};
-      const numVal: unknown = 42;
-      expect(isCallExpression(emptyObj as Node)).toBe(false);
-      expect(isCallExpression(numVal as Node)).toBe(false);
+      const emptyObject: unknown = {};
+      const numericValue: unknown = 42;
+      expect(isCallExpression(emptyObject as Node)).toBe(false);
+      expect(isCallExpression(numericValue as Node)).toBe(false);
     });
   });
 
@@ -109,14 +109,14 @@ describe("ast-guards", () => {
     });
 
     test("returns false for non-string Literal node", () => {
-      const numLiteral: Node = { type: "Literal", value: 123 };
-      const boolLiteral: Node = { type: "Literal", value: true };
-      const nullValLiteral: Node = { type: "Literal", value: null };
-      const undefLiteral: Node = { type: "Literal", value: undefined };
-      expect(isStringLiteral(numLiteral)).toBe(false);
-      expect(isStringLiteral(boolLiteral)).toBe(false);
-      expect(isStringLiteral(nullValLiteral)).toBe(false);
-      expect(isStringLiteral(undefLiteral)).toBe(false);
+      const numericLiteral: Node = { type: "Literal", value: 123 };
+      const booleanLiteral: Node = { type: "Literal", value: true };
+      const nullValueLiteral: Node = { type: "Literal", value: null };
+      const undefinedLiteral: Node = { type: "Literal", value: undefined };
+      expect(isStringLiteral(numericLiteral)).toBe(false);
+      expect(isStringLiteral(booleanLiteral)).toBe(false);
+      expect(isStringLiteral(nullValueLiteral)).toBe(false);
+      expect(isStringLiteral(undefinedLiteral)).toBe(false);
     });
 
     test("returns false for non-Literal node", () => {
@@ -130,10 +130,10 @@ describe("ast-guards", () => {
     });
 
     test("returns false for non-node objects and primitives", () => {
-      const emptyObj: unknown = {};
-      const strVal: unknown = "string";
-      expect(isStringLiteral(emptyObj as Node)).toBe(false);
-      expect(isStringLiteral(strVal as Node)).toBe(false);
+      const emptyObject: unknown = {};
+      const stringValue: unknown = "string";
+      expect(isStringLiteral(emptyObject as Node)).toBe(false);
+      expect(isStringLiteral(stringValue as Node)).toBe(false);
     });
   });
 
@@ -154,10 +154,10 @@ describe("ast-guards", () => {
     });
 
     test("returns false for non-node objects and primitives", () => {
-      const emptyObj: unknown = {};
-      const numVal: unknown = 100;
-      expect(isTemplateLiteral(emptyObj as Node)).toBe(false);
-      expect(isTemplateLiteral(numVal as Node)).toBe(false);
+      const emptyObject: unknown = {};
+      const numericValue: unknown = 100;
+      expect(isTemplateLiteral(emptyObject as Node)).toBe(false);
+      expect(isTemplateLiteral(numericValue as Node)).toBe(false);
     });
   });
 
@@ -168,35 +168,35 @@ describe("ast-guards", () => {
     });
 
     test("returns the node itself if it is not a MemberExpression or CallExpression", () => {
-      const idNode = { type: "Identifier", name: "foo" } as unknown as ESTree.Node;
-      expect(getRootCallee(idNode)).toBe(idNode);
+      const identifierNode = { type: "Identifier", name: "foo" } as unknown as ESTree.Node;
+      expect(getRootCallee(identifierNode)).toBe(identifierNode);
     });
 
     test("extracts root callee from a MemberExpression", () => {
-      const idNode = { type: "Identifier", name: "describe" } as unknown as ESTree.Node;
+      const identifierNode = { type: "Identifier", name: "describe" } as unknown as ESTree.Node;
       const memberNode = {
         type: "MemberExpression",
-        object: idNode,
+        object: identifierNode,
         property: { type: "Identifier", name: "skip" },
       } as unknown as ESTree.Node;
-      expect(getRootCallee(memberNode)).toBe(idNode);
+      expect(getRootCallee(memberNode)).toBe(identifierNode);
     });
 
     test("extracts root callee from a CallExpression", () => {
-      const idNode = { type: "Identifier", name: "describe" } as unknown as ESTree.Node;
+      const identifierNode = { type: "Identifier", name: "describe" } as unknown as ESTree.Node;
       const callNode = {
         type: "CallExpression",
-        callee: idNode,
+        callee: identifierNode,
         arguments: [],
       } as unknown as ESTree.Node;
-      expect(getRootCallee(callNode)).toBe(idNode);
+      expect(getRootCallee(callNode)).toBe(identifierNode);
     });
 
     test("extracts root callee from nested MemberExpression and CallExpression chains", () => {
-      const idNode = { type: "Identifier", name: "describe" } as unknown as ESTree.Node;
+      const identifierNode = { type: "Identifier", name: "describe" } as unknown as ESTree.Node;
       const member1 = {
         type: "MemberExpression",
-        object: idNode,
+        object: identifierNode,
         property: { type: "Identifier", name: "each" },
       } as unknown as ESTree.Node;
       const call1 = {
@@ -209,7 +209,7 @@ describe("ast-guards", () => {
         object: call1,
         property: { type: "Identifier", name: "skip" },
       } as unknown as ESTree.Node;
-      expect(getRootCallee(member2)).toBe(idNode);
+      expect(getRootCallee(member2)).toBe(identifierNode);
     });
   });
 

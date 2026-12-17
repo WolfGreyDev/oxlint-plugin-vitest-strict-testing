@@ -15,11 +15,11 @@ function checkMissingTestFile(node: ESTree.Program, context: Context, testFilePa
   if (fs.existsSync(testFilePath)) {
     return;
   }
-  const relTestPath = path.relative(process.cwd(), testFilePath);
+  const relativeTestPath = path.relative(process.cwd(), testFilePath);
   context.report({
     node,
     messageId: "missingTestFile",
-    data: { testPath: relTestPath },
+    data: { testPath: relativeTestPath },
   });
 }
 

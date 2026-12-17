@@ -26,7 +26,7 @@ export type RuleOptions = TargetExtractOptions &
 type ValidationContext = {
   readonly context: Context;
   readonly targets: Set<string>;
-  readonly relSourcePath: string;
+  readonly relativeSourcePath: string;
   readonly fileBase: string;
   readonly fileName: string;
   readonly targetDepth: number;
@@ -38,7 +38,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function parseOptionBool(record: Record<string, unknown> | null, key: string): boolean {
+function parseOptionBoolean(record: Record<string, unknown> | null, key: string): boolean {
   if (record && key in record) {
     return record[key] !== false;
   }
@@ -63,10 +63,10 @@ function getRuleOptions(context: Context): Required<RuleOptions> {
   return {
     include: filter.include ? [...filter.include] : [],
     exclude: filter.exclude ? [...filter.exclude] : [],
-    checkExports: parseOptionBool(record, "checkExports"),
-    checkInternalFunctions: parseOptionBool(record, "checkInternalFunctions"),
-    checkInternalVariables: parseOptionBool(record, "checkInternalVariables"),
-    checkReexports: parseOptionBool(record, "checkReexports"),
+    checkExports: parseOptionBoolean(record, "checkExports"),
+    checkInternalFunctions: parseOptionBoolean(record, "checkInternalFunctions"),
+    checkInternalVariables: parseOptionBoolean(record, "checkInternalVariables"),
+    checkReexports: parseOptionBoolean(record, "checkReexports"),
     depth: parseOptionNumber(record, "depth", DEFAULT_DEPTH),
   };
 }
@@ -76,8 +76,8 @@ function isTestFile(filename: string): boolean {
 }
 
 function getDescribeName(node: ESTree.CallExpression): string | null {
-  const firstArg = node.arguments[0];
-  return getStringValue(firstArg);
+  const firstArgument = node.arguments[0];
+  return getStringValue(firstArgument);
 }
 
 function formatAvailableTargets(targets: Set<string>): string {
@@ -106,7 +106,7 @@ function validateDescribe(node: ESTree.CallExpression, info: ValidationContext):
     messageId: "orphanDescribe",
     data: {
       describeName,
-      sourcePath: info.relSourcePath,
+      sourcePath: info.relativeSourcePath,
       fileBase: info.fileBase,
       fileName: info.fileName,
       availableTargets: formatAvailableTargets(info.targets),
@@ -141,13 +141,13 @@ function buildValidationContext(context: Context): ValidationContext {
   const sourceFilePath = getSourceFilePath(context.filename, sourcePathOptions);
   const options = getRuleOptions(context);
   const targets = extractFileTargets(sourceFilePath, options);
-  const relSourcePath = path.relative(process.cwd(), sourceFilePath);
+  const relativeSourcePath = path.relative(process.cwd(), sourceFilePath);
   const fileBase = path.parse(sourceFilePath).name.replace(/\.(test|spec)$/, "");
   const fileName = path.basename(sourceFilePath);
   return {
     context,
     targets,
-    relSourcePath,
+    relativeSourcePath,
     fileBase,
     fileName,
     targetDepth: options.depth,

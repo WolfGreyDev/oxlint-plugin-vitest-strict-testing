@@ -32,7 +32,7 @@ describe("describe-verifier", () => {
       const info: VerifyInfo = {
         context: fakeContext,
         describeBlocks: new Set<string>(["otherFunc"]),
-        relTestFile: "tests/example.test.ts",
+        relativeTestFile: "tests/example.test.ts",
         fileBase: "example",
         depth: 1,
       };
@@ -52,7 +52,7 @@ describe("describe-verifier", () => {
       const info: VerifyInfo = {
         context: fakeContext,
         describeBlocks: new Set<string>(["myFunc"]),
-        relTestFile: "tests/example.test.ts",
+        relativeTestFile: "tests/example.test.ts",
         fileBase: "example",
         depth: 1,
       };
@@ -69,7 +69,7 @@ describe("describe-verifier", () => {
       const info: VerifyInfo = {
         context: fakeContext,
         describeBlocks: new Set<string>(),
-        relTestFile: "tests/example.test.ts",
+        relativeTestFile: "tests/example.test.ts",
         fileBase: "example",
         depth: 0,
       };
@@ -89,7 +89,7 @@ describe("describe-verifier", () => {
       const info: VerifyInfo = {
         context: fakeContext,
         describeBlocks: new Set<string>(),
-        relTestFile: "tests/example.test.ts",
+        relativeTestFile: "tests/example.test.ts",
         fileBase: "example",
         depth: 1,
       };

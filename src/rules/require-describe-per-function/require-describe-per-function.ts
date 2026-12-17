@@ -24,7 +24,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function parseOptionBool(
+function parseOptionBoolean(
   record: Record<string, unknown> | null,
   key: string,
   defaultValue = true,
@@ -83,10 +83,10 @@ function getPathOptions(record: Record<string, unknown> | null): TestPathOptions
 
 function getTargetOptions(record: Record<string, unknown> | null): TargetHandlerOptions {
   return {
-    checkExports: parseOptionBool(record, "checkExports", true),
-    checkExportedVariables: parseOptionBool(record, "checkExportedVariables", false),
-    checkInternalFunctions: parseOptionBool(record, "checkInternalFunctions", true),
-    checkInternalVariables: parseOptionBool(record, "checkInternalVariables", true),
+    checkExports: parseOptionBoolean(record, "checkExports", true),
+    checkExportedVariables: parseOptionBoolean(record, "checkExportedVariables", false),
+    checkInternalFunctions: parseOptionBoolean(record, "checkInternalFunctions", true),
+    checkInternalVariables: parseOptionBoolean(record, "checkInternalVariables", true),
   };
 }
 

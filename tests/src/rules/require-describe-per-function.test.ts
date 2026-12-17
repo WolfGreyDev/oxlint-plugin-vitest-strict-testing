@@ -264,7 +264,7 @@ describe("require-describe-per-function", () => {
       const visitor2 = requireDescribePerFunctionRule.create(fakeContextInvalidDepth);
       expect(visitor2).toBeDefined();
 
-      const fakeContextExplicitBools = {
+      const fakeContextExplicitBooleans = {
         filename: "api/actions/cascadeSoftDelete.ts",
         options: [
           {
@@ -280,10 +280,10 @@ describe("require-describe-per-function", () => {
         ],
         report: () => {},
       } as unknown as Context;
-      const visitor3 = requireDescribePerFunctionRule.create(fakeContextExplicitBools);
+      const visitor3 = requireDescribePerFunctionRule.create(fakeContextExplicitBooleans);
       expect(visitor3).toBeDefined();
 
-      const fakeContextFalseBools = {
+      const fakeContextFalseBooleans = {
         filename: "api/actions/cascadeSoftDelete.ts",
         options: [
           {
@@ -296,7 +296,7 @@ describe("require-describe-per-function", () => {
         ],
         report: () => {},
       } as unknown as Context;
-      const visitor4 = requireDescribePerFunctionRule.create(fakeContextFalseBools);
+      const visitor4 = requireDescribePerFunctionRule.create(fakeContextFalseBooleans);
       expect(visitor4).toBeDefined();
     });
 
@@ -312,13 +312,14 @@ describe("require-describe-per-function", () => {
         report: () => {},
       } as unknown as Context;
       const visitor = requireDescribePerFunctionRule.create(fakeContext);
-      const fnHandler = (visitor as Record<string, (node: unknown) => void>).FunctionDeclaration;
+      const functionHandler = (visitor as Record<string, (node: unknown) => void>)
+        .FunctionDeclaration;
       const orphanNode = {
         type: "FunctionDeclaration",
-        id: { type: "Identifier", name: "testFn" },
+        id: { type: "Identifier", name: "testFunction" },
       };
 
-      fnHandler(orphanNode);
+      functionHandler(orphanNode);
 
       const exportHandler = (visitor as Record<string, (node: unknown) => void>)
         .ExportNamedDeclaration;
