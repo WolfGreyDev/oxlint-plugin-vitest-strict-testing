@@ -49,12 +49,16 @@ function parseStringOrNull(
   return undefined;
 }
 
-export function resolveFilterConfig(context: Context): FileFilterOptions {
-  const merged = resolveEffectiveRecord(context);
+function extractFilter(merged: Record<string, unknown>): FileFilterOptions {
   return {
     include: parseStringArray(merged, "include"),
     exclude: parseStringArray(merged, "exclude"),
   };
+}
+
+export function resolveFilterConfig(context: Context): FileFilterOptions {
+  const merged = resolveEffectiveRecord(context);
+  return extractFilter(merged);
 }
 
 function resolveSourceDir(merged: Record<string, unknown>): string {
@@ -82,7 +86,7 @@ function resolveE2EDir(merged: Record<string, unknown>): string | null | undefin
 
 export function resolveTestPathConfig(context: Context): TestPathOptions {
   const merged = resolveEffectiveRecord(context);
-  const filter = resolveFilterConfig(context);
+  const filter = extractFilter(merged);
   return {
     ...filter,
     testDir: resolveTestDir(merged),
@@ -94,11 +98,85 @@ export function resolveTestPathConfig(context: Context): TestPathOptions {
 
 export function resolveSourcePathConfig(context: Context): SourcePathOptions {
   const merged = resolveEffectiveRecord(context);
-  const filter = resolveFilterConfig(context);
+  const filter = extractFilter(merged);
   return {
     ...filter,
     testDir: resolveTestDir(merged),
     sourceDir: resolveSourceDir(merged),
     e2eDir: resolveE2EDir(merged),
+  };
+}
+
+export function resolveNoInternalViMockConfig(context: Context): {
+  readonly filterOptions: FileFilterOptions;
+  readonly internalPrefixes: readonly string[];
+} {
+  const merged = resolveEffectiveRecord(context);
+  const filterOptions = extractFilter(merged);
+  const prefixes = parseStringArray(merged, "internalPrefixes");
+  const internalPrefixes =
+    prefixes && prefixes.length > 0 ? [...prefixes, "@/", "~/", "#"] : (["@/", "~/", "#"] as const);
+  return { filterOptions, internalPrefixes };
+}
+
+function parseBoolean(value: unknown, defaultValue: boolean): boolean {
+  if (typeof value === "boolean") {
+    return value;
+  }
+  return defaultValue;
+}
+
+function parseNumber(value: unknown, defaultValue: number): number {
+  if (typeof value === "number") {
+    return value;
+  }
+  return defaultValue;
+}
+
+type TargetOptions = {
+  readonly checkExports: boolean;
+  readonly checkExportedVariables: boolean;
+  readonly checkInternalFunctions: boolean;
+  readonly checkInternalVariables: boolean;
+};
+
+function extractTargetOptions(merged: Record<string, unknown>): TargetOptions {
+  return {
+    checkExports: parseBoolean(merged.checkExports, true),
+    checkExportedVariables: parseBoolean(merged.checkExportedVariables, false),
+    checkInternalFunctions: parseBoolean(merged.checkInternalFunctions, true),
+    checkInternalVariables: parseBoolean(merged.checkInternalVariables, true),
+  };
+}
+
+function extractDescribePathOptions(
+  merged: Record<string, unknown>,
+  filter: FileFilterOptions,
+): TestPathOptions {
+  return {
+    ...filter,
+    testDir: resolveTestDir(merged),
+    sourceDir: resolveSourceDir(merged),
+    testSuffix: resolveTestSuffix(merged) ?? ".test",
+  };
+}
+
+export type ResolvedDescribePerFunctionConfig = {
+  readonly filter: FileFilterOptions;
+  readonly pathOptions: TestPathOptions;
+  readonly targetOptions: TargetOptions;
+  readonly depth: number;
+};
+
+export function resolveDescribePerFunctionConfig(
+  context: Context,
+): ResolvedDescribePerFunctionConfig {
+  const merged = resolveEffectiveRecord(context);
+  const filter = extractFilter(merged);
+  return {
+    filter,
+    pathOptions: extractDescribePathOptions(merged, filter),
+    targetOptions: extractTargetOptions(merged),
+    depth: parseNumber(merged.depth, 1),
   };
 }

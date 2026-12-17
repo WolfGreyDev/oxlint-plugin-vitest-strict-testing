@@ -32,11 +32,30 @@ describe("no-internal-vi-mock", () => {
         { code: "vi.mock('#shared/services', () => ({}));", filename: "src/helper.ts" },
         { code: "vi.mock('./local-helper', () => ({}));", filename: "tests/setup.ts" },
         { code: "vi.mock('@/components/Modal', () => ({}));", filename: "src/services/foo.ts" },
+        {
+          code: "vi.mock('./local-helper', () => ({}));",
+          filename: "tests/example.test.ts",
+          settings: {
+            "vitest-strict-testing": {
+              exclude: ["tests/example.test.ts"],
+            },
+          },
+        },
       ],
       invalid: [
         {
           code: "vi.mock('./local-helper', () => ({}));",
           filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('settings-prefix/api', () => ({}));",
+          filename: "tests/example.test.ts",
+          settings: {
+            "vitest-strict-testing": {
+              internalPrefixes: ["settings-prefix/"],
+            },
+          },
           errors: [{ messageId: "noInternalViMock" }],
         },
         {

@@ -99,6 +99,15 @@ describe("require-describe-per-function", () => {
           filename: "api/actions/cascadeSoftDelete.ts",
         },
         {
+          code: "export function unmockedFn() {}",
+          filename: sourceFile,
+          settings: {
+            "vitest-strict-testing": {
+              exclude: [sourceFile],
+            },
+          },
+        },
+        {
           code: "let uninitializedVar;",
           filename: "api/actions/cascadeSoftDelete.ts",
         },

@@ -4,6 +4,7 @@ import {
   isIdentifier,
   isMemberExpression,
   isStringLiteral,
+  resolveNoInternalViMockConfig,
   shouldProcessFile,
 } from "../../utils/index.js";
 
@@ -13,8 +14,6 @@ import type { FileFilterOptions } from "../../utils/index.js";
 export type NoInternalViMockOptions = FileFilterOptions & {
   readonly internalPrefixes?: readonly string[];
 };
-
-const DEFAULT_INTERNAL_PREFIXES: readonly string[] = ["@/", "~/", "#"];
 
 const TEST_FILE_PATTERN = /\.(test|spec)\.(js|ts|mjs|mts|jsx|tsx)$/;
 
@@ -72,30 +71,6 @@ function checkCallExpression(
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function parseStringArray(record: Record<string, unknown> | null, key: string): string[] {
-  if (!record || !Array.isArray(record[key])) {
-    return [];
-  }
-  return record[key].filter((item): item is string => typeof item === "string");
-}
-
-function getRuleConfig(context: Context) {
-  const first = context.options[0];
-  const record = isRecord(first) ? first : null;
-  const custom = parseStringArray(record, "internalPrefixes");
-  const internalPrefixes =
-    custom.length > 0 ? [...custom, ...DEFAULT_INTERNAL_PREFIXES] : DEFAULT_INTERNAL_PREFIXES;
-  const filterOptions: FileFilterOptions = {
-    include: parseStringArray(record, "include"),
-    exclude: parseStringArray(record, "exclude"),
-  };
-  return { filterOptions, internalPrefixes };
-}
-
 export const noInternalViMockRule: Rule = defineRule({
   meta: {
     type: "problem",
@@ -121,7 +96,7 @@ export const noInternalViMockRule: Rule = defineRule({
     },
   },
   create(context: Context) {
-    const { filterOptions, internalPrefixes } = getRuleConfig(context);
+    const { filterOptions, internalPrefixes } = resolveNoInternalViMockConfig(context);
     if (!isTestFile(context.filename) || !shouldProcessFile(context.filename, filterOptions)) {
       return {};
     }

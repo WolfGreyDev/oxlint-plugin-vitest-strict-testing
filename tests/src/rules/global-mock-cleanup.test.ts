@@ -32,6 +32,15 @@ describe("global-mock-cleanup", () => {
         { code: "vi.unstubAllGlobals();", filename: "shared/services/amex.ts" },
         { code: "vi.clearAllTimers();", filename: "web/root.tsx" },
         { code: "vi.useRealTimers();", filename: "extensions/guard.ts" },
+        {
+          code: "vi.restoreAllMocks();",
+          filename: "tests/example.test.ts",
+          settings: {
+            "vitest-strict-testing": {
+              exclude: ["tests/example.test.ts"],
+            },
+          },
+        },
       ],
       invalid: [
         {
