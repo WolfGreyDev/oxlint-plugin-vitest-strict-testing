@@ -54,7 +54,15 @@ type VisitorContext = {
   readonly testFile: string;
 };
 
-function createDescribePerFunctionVisitor(info: VisitorContext) {
+type DescribePerFunctionVisitor = {
+  readonly FunctionDeclaration: (node: ESTree.Node) => void;
+  readonly ClassDeclaration: (node: ESTree.Node) => void;
+  readonly VariableDeclaration: (node: ESTree.VariableDeclaration) => void;
+  readonly ExportNamedDeclaration: (node: ESTree.ExportNamedDeclaration) => void;
+  readonly "Program:exit": () => void;
+};
+
+function createDescribePerFunctionVisitor(info: VisitorContext): DescribePerFunctionVisitor {
   const targets = new Map<string, TargetMeta>();
   return {
     FunctionDeclaration(node: ESTree.Node) {

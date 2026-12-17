@@ -3,6 +3,7 @@ import { defineRule } from "@oxlint/plugins";
 import {
   isIdentifier,
   isMemberExpression,
+  isTestFile,
   resolveFilterConfig,
   shouldProcessFile,
 } from "../../utils/index.js";
@@ -43,10 +44,6 @@ function checkCallExpression(node: ESTree.CallExpression, context: Context): voi
     messageId: "forbiddenCleanup",
     data: { method: methodName },
   });
-}
-
-function isTestFile(filename: string): boolean {
-  return /\.(test|spec)\.[a-z]+$/.test(filename);
 }
 
 export const globalMockCleanupRule: Rule = defineRule({

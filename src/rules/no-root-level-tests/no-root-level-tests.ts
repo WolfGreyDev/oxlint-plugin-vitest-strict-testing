@@ -9,6 +9,7 @@ import {
   isDescribeCall,
   isE2EFilePath,
   isTestCall,
+  isTestFile,
   resolveSourcePathConfig,
   shouldProcessFile,
 } from "../../utils/index.js";
@@ -18,11 +19,6 @@ import type { SourcePathOptions } from "../../utils/index.js";
 
 const ZERO_DEPTH = 0;
 const ROOT_DEPTH = 1;
-const TEST_FILE_PATTERN = /\.(test|spec)\.(js|ts|mjs|mts|jsx|tsx)$/;
-
-function isTestFile(filename: string): boolean {
-  return TEST_FILE_PATTERN.test(filename);
-}
 
 function getDescribeTitle(node: ESTree.CallExpression): string {
   const firstArgument = node.arguments[0];
@@ -76,7 +72,12 @@ function checkTestCallDepth(node: ESTree.CallExpression, state: DepthState, info
   }
 }
 
-function createNoRootVisitor(info: RuleInfo) {
+type NoRootVisitor = {
+  readonly CallExpression: (node: ESTree.CallExpression) => void;
+  readonly "CallExpression:exit": (node: ESTree.CallExpression) => void;
+};
+
+function createNoRootVisitor(info: RuleInfo): NoRootVisitor {
   let depth = 0;
   let rootName = "";
 

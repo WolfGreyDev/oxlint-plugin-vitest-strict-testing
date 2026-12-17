@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   isE2EFilePath,
+  isTestFile,
   parseFilterOptions,
   shouldProcessFile,
 } from "../../../src/utils/file-matcher.js";
@@ -19,6 +20,10 @@ describe("file-matcher", () => {
       expect(shouldProcessFile("src/utils/file-matcher.ts", options)).toBe(true);
       expect(shouldProcessFile("src/rules/no-empty-describe/index.ts", options)).toBe(true);
       expect(shouldProcessFile("tests/src/index.test.ts", options)).toBe(false);
+    });
+
+    test("matches root-level files against wildcard globstar pattern", () => {
+      expect(shouldProcessFile("button.ts", { include: ["**/*.ts"] })).toBe(true);
     });
 
     test("handles absolute file paths correctly", () => {
@@ -41,6 +46,24 @@ describe("file-matcher", () => {
       const options = { include: ["src/**/*.ts"] };
       const windowsPath = String.raw`src\utils\file-matcher.ts`;
       expect(shouldProcessFile(windowsPath, options)).toBe(true);
+    });
+  });
+
+  describe("isTestFile", () => {
+    test("identifies various test file extensions", () => {
+      expect(isTestFile("button.test.ts")).toBe(true);
+      expect(isTestFile("modal.spec.tsx")).toBe(true);
+      expect(isTestFile("parser.test.js")).toBe(true);
+      expect(isTestFile("utils.spec.mjs")).toBe(true);
+      expect(isTestFile("helper.test.mts")).toBe(true);
+      expect(isTestFile("component.spec.jsx")).toBe(true);
+    });
+
+    test("rejects non-test files", () => {
+      expect(isTestFile("button.ts")).toBe(false);
+      expect(isTestFile("test-utils.ts")).toBe(false);
+      expect(isTestFile("specHelper.ts")).toBe(false);
+      expect(isTestFile("index.js")).toBe(false);
     });
   });
 

@@ -3,7 +3,6 @@ import { describe, expect, test } from "vitest";
 import {
   collectSourceTargets,
   extractFileTargets,
-  stripComments,
 } from "../../../../src/rules/require-function-for-describe/target-extractor.js";
 
 import type { TargetExtractOptions } from "../../../../src/rules/require-function-for-describe/target-extractor.js";
@@ -16,22 +15,6 @@ const DEFAULT_OPTIONS: TargetExtractOptions = {
 };
 
 describe("target-extractor", () => {
-  describe("stripComments", () => {
-    test("removes single-line and multi-line comments", () => {
-      const code = `
-        // single line comment
-        export function foo() {}
-        /* multi
-           line */
-        const bar = 1;
-      `;
-      const stripped = stripComments(code);
-      expect(stripped).not.toContain("single line comment");
-      expect(stripped).not.toContain("multi");
-      expect(stripped).toContain("export function foo");
-    });
-  });
-
   describe("collectSourceTargets", () => {
     test("collects exported functions and classes", () => {
       const code =

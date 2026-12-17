@@ -82,7 +82,13 @@ function getSourceDir(options?: SourcePathOptions | null): string {
   return DEFAULT_SOURCE_DIR;
 }
 
-function parseTargetFile(testFilePath: string) {
+type ParsedTargetFile = {
+  readonly normalized: string;
+  readonly parsedDir: string;
+  readonly targetFilename: string;
+};
+
+function parseTargetFile(testFilePath: string): ParsedTargetFile {
   const normalized = testFilePath.replaceAll("\\", "/");
   const parsed = path.parse(normalized);
   const targetFilename = buildCleanFilename(parsed);

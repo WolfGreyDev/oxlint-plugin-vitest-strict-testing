@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
+import { stripComments } from "../../utils/index.js";
+
 import type { Context } from "@oxlint/plugins";
 import type { TargetMeta } from "./ast-handlers.js";
 
@@ -23,10 +25,6 @@ export type VerifyInfo = {
 
 const ZERO_DEPTH = 0;
 const DESCRIBE_REGEX = /describe(?:\.[a-zA-Z0-9_]+)?\s*\(\s*[`'"](.*?)[`'"]/g;
-
-function stripComments(code: string): string {
-  return code.replaceAll(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
-}
 
 function getDescribeBlocks(testCode: string): Set<string> {
   const blocks = new Set<string>();

@@ -8,6 +8,7 @@ import {
   getStringValue,
   isDescribeCall,
   isE2EFilePath,
+  isTestFile,
   resolveSourcePathConfig,
   shouldProcessFile,
 } from "../../utils/index.js";
@@ -16,11 +17,6 @@ import type { Context, ESTree, Rule } from "@oxlint/plugins";
 import type { SourcePathOptions } from "../../utils/index.js";
 
 const ROOT_DEPTH = 0;
-const TEST_FILE_PATTERN = /\.(test|spec)\.(js|ts|mjs|mts|jsx|tsx)$/;
-
-function isTestFile(filename: string): boolean {
-  return TEST_FILE_PATTERN.test(filename);
-}
 
 function getDescribeTitle(node: ESTree.CallExpression): string | null {
   const firstArgument = node.arguments[0];
@@ -115,7 +111,13 @@ function handleRootDescribe(
   }
 }
 
-function createRootVisitor(checkContext: RootCheckContext) {
+type RootVisitor = {
+  readonly CallExpression: (node: ESTree.CallExpression) => void;
+  readonly "CallExpression:exit": (node: ESTree.CallExpression) => void;
+  readonly "Program:exit": (node: ESTree.Program) => void;
+};
+
+function createRootVisitor(checkContext: RootCheckContext): RootVisitor {
   let depth = 0;
   let rootCount = 0;
 

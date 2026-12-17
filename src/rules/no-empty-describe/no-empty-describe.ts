@@ -5,7 +5,8 @@ import {
   isDescribeCall,
   isRuleTesterRunCall,
   isTestCall,
-  resolveSourcePathConfig,
+  isTestFile,
+  resolveFilterConfig,
   shouldProcessFile,
 } from "../../utils/index.js";
 
@@ -77,7 +78,12 @@ function handleCallExit(
   }
 }
 
-function createEmptyDescribeVisitor(context: Context) {
+type EmptyDescribeVisitor = {
+  readonly CallExpression: (node: ESTree.CallExpression) => void;
+  readonly "CallExpression:exit": (node: ESTree.CallExpression) => void;
+};
+
+function createEmptyDescribeVisitor(context: Context): EmptyDescribeVisitor {
   const stack: DescribeFrame[] = [];
 
   return {
@@ -88,10 +94,6 @@ function createEmptyDescribeVisitor(context: Context) {
       handleCallExit(node, stack, context);
     },
   };
-}
-
-function isTestFile(filename: string): boolean {
-  return /\.(test|spec)\.[a-z]+$/.test(filename);
 }
 
 export const noEmptyDescribeRule: Rule = defineRule({
@@ -117,7 +119,7 @@ export const noEmptyDescribeRule: Rule = defineRule({
     },
   },
   create(context: Context) {
-    const options = resolveSourcePathConfig(context);
+    const options = resolveFilterConfig(context);
     if (!isTestFile(context.filename) || !shouldProcessFile(context.filename, options)) {
       return {};
     }

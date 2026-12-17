@@ -1,5 +1,6 @@
 import fs from "node:fs";
 
+import { stripComments } from "../../utils/index.js";
 import { collectReexports, RESERVED_KEYWORDS } from "./reexport-scanner.js";
 
 const EXPORT_REGEX =
@@ -20,10 +21,6 @@ export type TargetExtractOptions = {
   readonly checkInternalVariables?: boolean;
   readonly checkReexports?: boolean;
 };
-
-export function stripComments(code: string): string {
-  return code.replaceAll(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
-}
 
 function collectRegexMatches(sourceCode: string, regex: RegExp, targets: Set<string>): void {
   const regularExpression = new RegExp(regex.source, regex.flags);
