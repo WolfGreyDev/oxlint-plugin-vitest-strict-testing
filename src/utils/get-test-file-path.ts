@@ -90,9 +90,21 @@ function createResolvedConfig(
   };
 }
 
+function resolveSourceMarker(normalized: string, sourceDir: string): string | null {
+  const prefix = `${sourceDir}/`;
+  const slash = `/${sourceDir}/`;
+  if (normalized.startsWith(prefix)) {
+    return prefix;
+  }
+  if (normalized.includes(slash)) {
+    return slash;
+  }
+  return null;
+}
+
 function selectTestPath(normalized: string, parsedDir: string, config: ResolvedConfig): string {
-  const sourceMarker = `${config.sourceDir}/`;
-  if (normalized.includes(sourceMarker)) {
+  const sourceMarker = resolveSourceMarker(normalized, config.sourceDir);
+  if (sourceMarker !== null) {
     return resolveFromSourceDir(normalized, sourceMarker, config);
   }
   return path.join(parsedDir, config.targetFilename);

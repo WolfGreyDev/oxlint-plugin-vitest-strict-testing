@@ -89,6 +89,12 @@ describe("get-test-file-path", () => {
       expect(getTestFilePath(unmappedSource, { testDir: null })).toBe(expected);
     });
 
+    test("correctly handles parent paths ending with sourceDir without substring collision", () => {
+      const sourcePath = "/work/app-src/src/services/api.ts";
+      const expected = path.resolve("/work/app-src", "tests", "services", "api.test.ts");
+      expect(getTestFilePath(sourcePath, { sourceDir: "src", testDir: "tests" })).toBe(expected);
+    });
+
     test("applies custom testSuffix to co-located test path when testDir is null", () => {
       const unmappedSource = "/app/src/services/verify.ts";
       const expected = "/app/src/services/verify.spec.ts";
