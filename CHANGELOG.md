@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/compare/v1.0.2...v1.0.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **utils:** normalize test file detection, string-safe comment stripping, and memoize glob regex ([69b05ae](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/commit/69b05ae91bd3ae4b24797016a6d1111818c77bc9))
+
 ## [1.0.2](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/compare/v1.0.1...v1.0.2) (2026-12-17)
 
 
