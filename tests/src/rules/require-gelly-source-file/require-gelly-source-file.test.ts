@@ -3,7 +3,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe } from "vitest";
 
-import { requireGellySourceFileRule } from "../../../src/rules/require-gelly-source-file.js";
+import { requireGellySourceFileRule } from "../../../../src/rules/require-gelly-source-file/index.js";
 
 describe("require-gelly-source-file", () => {
   describe("requireGellySourceFileRule", () => {

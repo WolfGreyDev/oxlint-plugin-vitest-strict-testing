@@ -1,7 +1,8 @@
+import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { getTestFilePath } from "../../../src/utils/get-test-file-path.js";
 
@@ -49,20 +50,28 @@ describe("get-test-file-path", () => {
     });
 
     test("resolves parent flat candidate when direct does not exist but parent flat test file exists", () => {
-      const sourcePath = "src/rules/global-mock-cleanup/global-mock-cleanup.ts";
+      const sourcePath = "src/modules/feature/nested/component.ts";
       const expected = path.resolve(
         process.cwd(),
         "tests",
         "src",
-        "rules",
-        "global-mock-cleanup.test.ts",
+        "modules",
+        "feature",
+        "component.test.ts",
       );
-      expect(
-        getTestFilePath(sourcePath, {
-          testDir: "tests/src",
-          sourceDir: "src",
-        }),
-      ).toBe(expected);
+      const existsSpy = vi.spyOn(fs, "existsSync").mockImplementation((checkPath) => {
+        return checkPath === expected;
+      });
+      try {
+        expect(
+          getTestFilePath(sourcePath, {
+            testDir: "tests/src",
+            sourceDir: "src",
+          }),
+        ).toBe(expected);
+      } finally {
+        existsSpy.mockRestore();
+      }
     });
 
     test("preserves JSX/TSX and other extensions", () => {

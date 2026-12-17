@@ -3,7 +3,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe } from "vitest";
 
-import { requireTestFileRule } from "../../../src/rules/require-test-file.js";
+import { requireTestFileRule } from "../../../../src/rules/require-test-file/index.js";
 
 describe("require-test-file", () => {
   describe("requireTestFileRule", () => {

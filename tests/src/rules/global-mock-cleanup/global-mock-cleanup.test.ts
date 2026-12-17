@@ -3,7 +3,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe } from "vitest";
 
-import { globalMockCleanupRule } from "../../../src/rules/global-mock-cleanup/index.js";
+import { globalMockCleanupRule } from "../../../../src/rules/global-mock-cleanup/index.js";
 
 describe("global-mock-cleanup", () => {
   describe("globalMockCleanupRule", () => {

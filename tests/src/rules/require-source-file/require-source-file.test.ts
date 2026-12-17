@@ -3,7 +3,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe } from "vitest";
 
-import { requireSourceFileRule } from "../../../src/rules/require-source-file.js";
+import { requireSourceFileRule } from "../../../../src/rules/require-source-file/index.js";
 
 describe("require-source-file", () => {
   describe("requireSourceFileRule", () => {
@@ -24,7 +24,7 @@ describe("require-source-file", () => {
         },
         {
           code: "describe('requireSourceFileRule', () => {});",
-          filename: "tests/src/rules/require-source-file.test.ts",
+          filename: "tests/src/rules/require-source-file/require-source-file.test.ts",
         },
         {
           code: "describe('E2E CLI Suite', () => {});",
