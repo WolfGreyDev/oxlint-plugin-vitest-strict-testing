@@ -8,6 +8,7 @@ import {
   getStringValue,
   isDescribeCall,
   isE2EFilePath,
+  isRecord,
   isTestFile,
   resolveFilterConfig,
   resolveSourcePathConfig,
@@ -34,10 +35,6 @@ type ValidationContext = {
 };
 
 const DEFAULT_DEPTH = 1;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function parseOptionBoolean(record: Record<string, unknown> | null, key: string): boolean {
   if (record && key in record) {

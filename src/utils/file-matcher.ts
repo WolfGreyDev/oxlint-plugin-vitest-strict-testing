@@ -1,6 +1,8 @@
 import path from "node:path";
 import process from "node:process";
 
+import { isRecord, parseStringArray } from "./type-guards.js";
+
 export type FileFilterOptions = {
   readonly include?: readonly string[];
   readonly exclude?: readonly string[];
@@ -67,20 +69,6 @@ function isPathIncluded(normalizedRelative: string, include?: readonly string[])
     return true;
   }
   return include.some((pattern) => matchPattern(normalizedRelative, pattern));
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function parseStringArray(
-  record: Record<string, unknown>,
-  key: string,
-): readonly string[] | undefined {
-  if (!Array.isArray(record[key])) {
-    return undefined;
-  }
-  return record[key].filter((item): item is string => typeof item === "string");
 }
 
 export function parseFilterOptions(rawOption: unknown): FileFilterOptions | null {
