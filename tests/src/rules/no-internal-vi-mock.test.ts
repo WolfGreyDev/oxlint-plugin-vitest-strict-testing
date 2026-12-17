@@ -41,6 +41,7 @@ describe("no-internal-vi-mock", () => {
             },
           },
         },
+        { code: "vi.mock(`external-pkg`, () => ({}));", filename: "tests/example.test.ts" },
       ],
       invalid: [
         {
@@ -88,6 +89,16 @@ describe("no-internal-vi-mock", () => {
           code: "vi.mock('internal-pkg/components/card', () => ({}));",
           filename: "tests/example.test.tsx",
           options: [{ internalPrefixes: ["internal-pkg/"] }],
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock(`./relative-module`, () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock(`@/shared/util`, () => ({}));",
+          filename: "tests/example.test.ts",
           errors: [{ messageId: "noInternalViMock" }],
         },
       ],
