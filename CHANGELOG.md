@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/compare/v1.0.0...v1.0.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* update repository URL casing to match GitHub provenance ([c268bfd](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/commit/c268bfd21b89bada2ae233ed140b3775b6c71b6e))
+* update repository URL casing to match GitHub provenance ([001dc5b](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/commit/001dc5b51a757cf489e82f075c0a463a7d61d6a9))
+
 ## 1.0.0 (2026-12-16)
 
 

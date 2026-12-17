@@ -1,6 +1,6 @@
 {
   "name": "@wolfgreydev/oxlint-plugin-vitest-strict-testing",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Oxlint plugin for Vitest with strict testing rules",
   "license": "MIT",
   "author": "Kim Skinner <kim@wolfgrey.dev>",
