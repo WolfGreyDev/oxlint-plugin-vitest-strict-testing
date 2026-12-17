@@ -3,7 +3,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe } from "vitest";
 
-import { requireRootDescribeMatchFileRule } from "../../../src/rules/require-root-describe-match-file.js";
+import { requireRootDescribeMatchFileRule } from "../../../../src/rules/require-root-describe-match-file/index.js";
 
 describe("require-root-describe-match-file", () => {
   describe("requireRootDescribeMatchFileRule", () => {

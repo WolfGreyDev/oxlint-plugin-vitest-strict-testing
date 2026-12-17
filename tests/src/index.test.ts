@@ -1,16 +1,18 @@
 import { describe, expect, test } from "vitest";
 
 import plugin from "../../src/index.js";
-import { globalMockCleanupRule } from "../../src/rules/global-mock-cleanup.js";
-import { noEmptyDescribeRule } from "../../src/rules/no-empty-describe.js";
-import { noInternalViMockRule } from "../../src/rules/no-internal-vi-mock.js";
-import { noRootLevelTestsRule } from "../../src/rules/no-root-level-tests.js";
-import { requireDescribePerFunctionRule } from "../../src/rules/require-describe-per-function.js";
-import { requireFunctionForDescribeRule } from "../../src/rules/require-function-for-describe.js";
-import { requireGellySourceFileRule } from "../../src/rules/require-gelly-source-file.js";
-import { requireRootDescribeMatchFileRule } from "../../src/rules/require-root-describe-match-file.js";
-import { requireSourceFileRule } from "../../src/rules/require-source-file.js";
-import { requireTestFileRule } from "../../src/rules/require-test-file.js";
+import {
+  globalMockCleanupRule,
+  noEmptyDescribeRule,
+  noInternalViMockRule,
+  noRootLevelTestsRule,
+  requireDescribePerFunctionRule,
+  requireFunctionForDescribeRule,
+  requireGellySourceFileRule,
+  requireRootDescribeMatchFileRule,
+  requireSourceFileRule,
+  requireTestFileRule,
+} from "../../src/rules/index.js";
 
 describe("index", () => {
   describe("plugin", () => {

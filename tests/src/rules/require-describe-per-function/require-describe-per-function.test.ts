@@ -3,7 +3,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe, expect, test } from "vitest";
 
-import { requireDescribePerFunctionRule } from "../../../src/rules/require-describe-per-function.js";
+import { requireDescribePerFunctionRule } from "../../../../src/rules/require-describe-per-function/index.js";
 
 import type { Context } from "@oxlint/plugins";
 

@@ -27,7 +27,7 @@
       "testDir": "tests/src",
       "sourceDir": "src",
       "e2eDir": "tests/e2e",
-      "exclude": ["**/*.d.ts", "**/index.ts", "src/rules/*.ts", "fixtures/**", "tests/setup.*"]
+      "exclude": ["**/*.d.ts", "**/index.ts", "fixtures/**", "tests/setup.*"]
     }
   }
 }

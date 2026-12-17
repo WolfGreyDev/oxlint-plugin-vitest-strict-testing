@@ -3,7 +3,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe, expect, test } from "vitest";
 
-import { noEmptyDescribeRule } from "../../../src/rules/no-empty-describe.js";
+import { noEmptyDescribeRule } from "../../../../src/rules/no-empty-describe/index.js";
 
 import type { Context, ESTree } from "@oxlint/plugins";
 

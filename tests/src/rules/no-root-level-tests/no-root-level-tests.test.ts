@@ -3,7 +3,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe } from "vitest";
 
-import { noRootLevelTestsRule } from "../../../src/rules/no-root-level-tests.js";
+import { noRootLevelTestsRule } from "../../../../src/rules/no-root-level-tests/index.js";
 
 describe("no-root-level-tests", () => {
   describe("noRootLevelTestsRule", () => {

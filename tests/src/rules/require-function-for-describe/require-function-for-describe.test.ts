@@ -4,7 +4,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe, expect, test, vi } from "vitest";
 
-import { requireFunctionForDescribeRule } from "../../../src/rules/require-function-for-describe.js";
+import { requireFunctionForDescribeRule } from "../../../../src/rules/require-function-for-describe/index.js";
 
 import type { Context, ESTree } from "@oxlint/plugins";
 

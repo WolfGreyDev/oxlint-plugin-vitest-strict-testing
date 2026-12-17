@@ -3,7 +3,7 @@ import process from "node:process";
 import { RuleTester } from "oxlint/plugins-dev";
 import { describe } from "vitest";
 
-import { noInternalViMockRule } from "../../../src/rules/no-internal-vi-mock.js";
+import { noInternalViMockRule } from "../../../../src/rules/no-internal-vi-mock/index.js";
 
 describe("no-internal-vi-mock", () => {
   describe("noInternalViMockRule", () => {
