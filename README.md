@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/@wolfgreydev/oxlint-plugin-vitest-strict-testing.svg?style=flat-square)](https://www.npmjs.com/package/@wolfgreydev/oxlint-plugin-vitest-strict-testing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
 [![Oxlint Plugin](https://img.shields.io/badge/Oxlint-JS%20Plugin-orange?style=flat-square)](https://oxc.rs/)
-[![Coverage: 100%](https://img.shields.io/badge/Coverage-100%25-brightgreen?style=flat-square)](https://github.com/wolfgreydev/oxlint-plugin-vitest-strict-testing)
+[![Coverage: 100%](https://img.shields.io/badge/Coverage-100%25-brightgreen?style=flat-square)](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing)
 [![Pure ESM](https://img.shields.io/badge/ESM-Pure-blue?style=flat-square)](https://nodejs.org/api/esm.html)
 
 A high-performance [Oxlint](https://oxc.rs/) JavaScript/TypeScript plugin enforcing strict Vitest testing architecture, deterministic module isolation (`isolate: false`), and 1:1 parity between source modules and test suites.
