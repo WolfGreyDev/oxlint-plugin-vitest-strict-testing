@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.2](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/compare/v1.0.1...v1.0.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **config:** resolve global plugin settings across all rules ([8b8b909](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/commit/8b8b9091809626e5b9a4e3499abc5ce15d61a22f))
+* **no-internal-vi-mock:** support template literals in module specifiers ([bacdbf1](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/commit/bacdbf16074ebcdfaa0a8113853d45eedfb5219f))
+* **utils:** prevent directory substring collision in test path resolution ([b8dba16](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/commit/b8dba16390d46f725ca92a9e80f8bfd9b24d5e82))
+
 ## [1.0.1](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/compare/v1.0.0...v1.0.1) (2026-12-17)
 
 
