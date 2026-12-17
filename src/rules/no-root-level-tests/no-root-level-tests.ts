@@ -25,13 +25,13 @@ function isTestFile(filename: string): boolean {
 }
 
 function getDescribeTitle(node: ESTree.CallExpression): string {
-  const firstArg = node.arguments[0];
-  return getStringValue(firstArg) ?? "root";
+  const firstArgument = node.arguments[0];
+  return getStringValue(firstArgument) ?? "root";
 }
 
 type RuleInfo = {
   readonly context: Context;
-  readonly relSourcePath: string;
+  readonly relativeSourcePath: string;
   readonly fileBase: string;
 };
 
@@ -42,9 +42,9 @@ type DepthState = {
 
 function getRuleInfo(context: Context, options: SourcePathOptions): RuleInfo {
   const sourceFilePath = getSourceFilePath(context.filename, options);
-  const relSourcePath = path.relative(process.cwd(), sourceFilePath);
+  const relativeSourcePath = path.relative(process.cwd(), sourceFilePath);
   const fileBase = path.parse(sourceFilePath).name.replace(/\.(test|spec)$/, "");
-  return { context, relSourcePath, fileBase };
+  return { context, relativeSourcePath, fileBase };
 }
 
 function reportRootTest(node: ESTree.CallExpression, info: RuleInfo, rootName: string): void {
@@ -53,7 +53,7 @@ function reportRootTest(node: ESTree.CallExpression, info: RuleInfo, rootName: s
     messageId: "noRootLevelTest",
     data: {
       rootName,
-      sourcePath: info.relSourcePath,
+      sourcePath: info.relativeSourcePath,
     },
   });
 }

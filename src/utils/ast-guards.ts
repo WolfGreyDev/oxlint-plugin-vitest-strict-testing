@@ -57,13 +57,13 @@ export function getRootCallee(node: ESTree.Node | null | undefined): ESTree.Node
   if (!node) {
     return null;
   }
-  let curr: ESTree.Node = node;
-  let next = stepCallee(curr);
+  let currentNode: ESTree.Node = node;
+  let next = stepCallee(currentNode);
   while (next !== null) {
-    curr = next;
-    next = stepCallee(curr);
+    currentNode = next;
+    next = stepCallee(currentNode);
   }
-  return curr;
+  return currentNode;
 }
 
 export function isDescribeCall(node: ESTree.CallExpression): boolean {
@@ -83,34 +83,37 @@ export function isRuleTesterRunCall(node: ESTree.CallExpression): boolean {
   return false;
 }
 
-function isRecordWithProperty(obj: unknown, prop: string): obj is Record<string, unknown> {
-  return typeof obj === "object" && obj !== null && prop in obj;
+function isRecordWithProperty(
+  object: unknown,
+  property: string,
+): object is Record<string, unknown> {
+  return typeof object === "object" && object !== null && property in object;
 }
 
-function getCookedValue(valObj: Record<string, unknown>): string | null {
-  if (typeof valObj.cooked === "string") {
-    return valObj.cooked;
+function getCookedValue(valueObject: Record<string, unknown>): string | null {
+  if (typeof valueObject.cooked === "string") {
+    return valueObject.cooked;
   }
   return null;
 }
 
-function getRawValue(valObj: Record<string, unknown>): string | null {
-  if (typeof valObj.raw === "string") {
-    return valObj.raw;
+function getRawValue(valueObject: Record<string, unknown>): string | null {
+  if (typeof valueObject.raw === "string") {
+    return valueObject.raw;
   }
   return null;
 }
 
-function getTemplateValue(valObj: unknown): string | null {
-  if (!isRecordWithProperty(valObj, "cooked") && !isRecordWithProperty(valObj, "raw")) {
+function getTemplateValue(valueObject: unknown): string | null {
+  if (!isRecordWithProperty(valueObject, "cooked") && !isRecordWithProperty(valueObject, "raw")) {
     return null;
   }
-  return getCookedValue(valObj) ?? getRawValue(valObj);
+  return getCookedValue(valueObject) ?? getRawValue(valueObject);
 }
 
-function getTemplateElementValue(elem: unknown): string | null {
-  if (isRecordWithProperty(elem, "value")) {
-    return getTemplateValue(elem.value);
+function getTemplateElementValue(element: unknown): string | null {
+  if (isRecordWithProperty(element, "value")) {
+    return getTemplateValue(element.value);
   }
   return null;
 }

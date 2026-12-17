@@ -23,8 +23,8 @@ function isTestFile(filename: string): boolean {
 }
 
 function getDescribeTitle(node: ESTree.CallExpression): string | null {
-  const firstArg = node.arguments[0];
-  return getStringValue(firstArg);
+  const firstArgument = node.arguments[0];
+  return getStringValue(firstArgument);
 }
 
 function getExpectedBaseName(sourceFilePath: string): string {
@@ -32,86 +32,90 @@ function getExpectedBaseName(sourceFilePath: string): string {
   return parsed.name.replace(/\.(test|spec)$/, "");
 }
 
-function getRelSourceNoExt(sourceFilePath: string): string {
-  const relPath = path.relative(process.cwd(), sourceFilePath);
-  const parsed = path.parse(relPath);
+function getRelativeSourceWithoutExtension(sourceFilePath: string): string {
+  const relativePath = path.relative(process.cwd(), sourceFilePath);
+  const parsed = path.parse(relativePath);
   return path.join(parsed.dir, parsed.name).replaceAll("\\", "/");
 }
 
-function isTitleMatching(title: string, cleanBase: string, relNoExt: string): boolean {
-  if (title === cleanBase || title === relNoExt) {
+function isTitleMatching(
+  title: string,
+  cleanBase: string,
+  relativeWithoutExtension: string,
+): boolean {
+  if (title === cleanBase || title === relativeWithoutExtension) {
     return true;
   }
   const basePrefix = `${cleanBase} `;
-  const relPrefix = `${relNoExt} `;
-  return title.startsWith(basePrefix) || title.startsWith(relPrefix);
+  const relativePrefix = `${relativeWithoutExtension} `;
+  return title.startsWith(basePrefix) || title.startsWith(relativePrefix);
 }
 
 type RootCheckContext = {
   readonly context: Context;
   readonly cleanBase: string;
-  readonly relNoExt: string;
+  readonly relativeWithoutExtension: string;
 };
 
-function validateRootDescribe(node: ESTree.CallExpression, ctx: RootCheckContext): void {
+function validateRootDescribe(node: ESTree.CallExpression, checkContext: RootCheckContext): void {
   const title = getDescribeTitle(node);
   if (!title) {
     return;
   }
-  if (!isTitleMatching(title, ctx.cleanBase, ctx.relNoExt)) {
-    ctx.context.report({
+  if (!isTitleMatching(title, checkContext.cleanBase, checkContext.relativeWithoutExtension)) {
+    checkContext.context.report({
       node,
       messageId: "mismatchedRootDescribe",
       data: {
-        expectedName: ctx.cleanBase,
+        expectedName: checkContext.cleanBase,
         describeName: title,
       },
     });
   }
 }
 
-function reportMissingRoot(ctx: RootCheckContext, node: ESTree.Program): void {
-  ctx.context.report({
+function reportMissingRoot(checkContext: RootCheckContext, node: ESTree.Program): void {
+  checkContext.context.report({
     node,
     messageId: "missingRootDescribe",
-    data: { expectedName: ctx.cleanBase },
+    data: { expectedName: checkContext.cleanBase },
   });
 }
 
-function reportMultipleRoots(node: ESTree.CallExpression, ctx: RootCheckContext): void {
-  ctx.context.report({
+function reportMultipleRoots(node: ESTree.CallExpression, checkContext: RootCheckContext): void {
+  checkContext.context.report({
     node,
     messageId: "multipleRootDescribes",
-    data: { expectedName: ctx.cleanBase },
+    data: { expectedName: checkContext.cleanBase },
   });
 }
 
 function buildCheckContext(context: Context, options: SourcePathOptions): RootCheckContext {
   const sourceFilePath = getSourceFilePath(context.filename, options);
   const cleanBase = getExpectedBaseName(sourceFilePath);
-  const relNoExt = getRelSourceNoExt(sourceFilePath);
-  return { context, cleanBase, relNoExt };
+  const relativeWithoutExtension = getRelativeSourceWithoutExtension(sourceFilePath);
+  return { context, cleanBase, relativeWithoutExtension };
 }
 
-function checkRootCount(count: number, ctx: RootCheckContext, node: ESTree.Program): void {
+function checkRootCount(count: number, checkContext: RootCheckContext, node: ESTree.Program): void {
   if (count === 0) {
-    reportMissingRoot(ctx, node);
+    reportMissingRoot(checkContext, node);
   }
 }
 
 function handleRootDescribe(
   node: ESTree.CallExpression,
-  ctx: RootCheckContext,
+  checkContext: RootCheckContext,
   rootCount: number,
 ): void {
   if (rootCount === 1) {
-    validateRootDescribe(node, ctx);
+    validateRootDescribe(node, checkContext);
   } else {
-    reportMultipleRoots(node, ctx);
+    reportMultipleRoots(node, checkContext);
   }
 }
 
-function createRootVisitor(ctx: RootCheckContext) {
+function createRootVisitor(checkContext: RootCheckContext) {
   let depth = 0;
   let rootCount = 0;
 
@@ -122,7 +126,7 @@ function createRootVisitor(ctx: RootCheckContext) {
       }
       if (depth === ROOT_DEPTH) {
         rootCount += 1;
-        handleRootDescribe(node, ctx, rootCount);
+        handleRootDescribe(node, checkContext, rootCount);
       }
       depth += 1;
     },
@@ -132,7 +136,7 @@ function createRootVisitor(ctx: RootCheckContext) {
       }
     },
     "Program:exit"(node: ESTree.Program) {
-      checkRootCount(rootCount, ctx, node);
+      checkRootCount(rootCount, checkContext, node);
     },
   };
 }
@@ -175,7 +179,7 @@ export const requireRootDescribeMatchFileRule: Rule = defineRule({
     ) {
       return {};
     }
-    const ctx = buildCheckContext(context, options);
-    return createRootVisitor(ctx);
+    const checkContext = buildCheckContext(context, options);
+    return createRootVisitor(checkContext);
   },
 });

@@ -21,13 +21,13 @@ function runOxlint(targetPath: string) {
 }
 
 function createTempFixture(content: string) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "oxlint-e2e-"));
-  const tmpFile = path.join(tmpDir, "fixture.test.ts");
-  fs.writeFileSync(tmpFile, content, "utf8");
+  const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "oxlint-e2e-"));
+  const temporaryFile = path.join(temporaryDirectory, "fixture.test.ts");
+  fs.writeFileSync(temporaryFile, content, "utf8");
   return {
-    filePath: tmpFile,
+    filePath: temporaryFile,
     cleanup() {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
+      fs.rmSync(temporaryDirectory, { recursive: true, force: true });
     },
   };
 }

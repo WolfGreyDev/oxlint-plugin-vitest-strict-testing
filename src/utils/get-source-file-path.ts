@@ -63,8 +63,8 @@ function resolveMappedSourcePath(
 ): string {
   const testsIndex = normalized.indexOf(marker);
   const prefix = normalized.slice(0, testsIndex) || process.cwd();
-  const relFromTests = normalized.slice(testsIndex + marker.length);
-  const dirName = path.dirname(relFromTests);
+  const relativeFromTests = normalized.slice(testsIndex + marker.length);
+  const dirName = path.dirname(relativeFromTests);
   return findExistingCandidate(prefix, dirName, target);
 }
 

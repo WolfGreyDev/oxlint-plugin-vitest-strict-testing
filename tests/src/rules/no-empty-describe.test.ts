@@ -140,8 +140,8 @@ describe("no-empty-describe", () => {
       const reports: unknown[] = [];
       const fakeContext = {
         filename: "tests/example.test.ts",
-        report: (reportObj: unknown) => {
-          reports.push(reportObj);
+        report: (reportObject: unknown) => {
+          reports.push(reportObject);
         },
       } as unknown as Context;
 

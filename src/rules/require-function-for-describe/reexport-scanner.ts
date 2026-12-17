@@ -44,13 +44,13 @@ function addWildcardReexportMatch(match: RegExpExecArray, targets: Set<string>):
 }
 
 function collectWildcardReexports(sourceCode: string, targets: Set<string>): boolean {
-  const reg = new RegExp(REEXPORT_ALL_REGEX.source, REEXPORT_ALL_REGEX.flags);
-  let match = reg.exec(sourceCode);
+  const regularExpression = new RegExp(REEXPORT_ALL_REGEX.source, REEXPORT_ALL_REGEX.flags);
+  let match = regularExpression.exec(sourceCode);
   let found = false;
   while (match !== null) {
     found = true;
     addWildcardReexportMatch(match, targets);
-    match = reg.exec(sourceCode);
+    match = regularExpression.exec(sourceCode);
   }
   return found;
 }
@@ -76,13 +76,13 @@ function collectNamedClauseSymbols(clause: string, targets: Set<string>): void {
 }
 
 function collectNamedReexports(sourceCode: string, targets: Set<string>): boolean {
-  const reg = new RegExp(REEXPORT_NAMED_REGEX.source, REEXPORT_NAMED_REGEX.flags);
-  let match = reg.exec(sourceCode);
+  const regularExpression = new RegExp(REEXPORT_NAMED_REGEX.source, REEXPORT_NAMED_REGEX.flags);
+  let match = regularExpression.exec(sourceCode);
   let found = false;
   while (match !== null) {
     found = true;
     collectNamedClauseSymbols(match[1], targets);
-    match = reg.exec(sourceCode);
+    match = regularExpression.exec(sourceCode);
   }
   return found;
 }

@@ -16,11 +16,11 @@ function checkMissingGellySourceFile(
   if (fs.existsSync(sourceFilePath)) {
     return;
   }
-  const relSourcePath = path.relative(process.cwd(), sourceFilePath);
+  const relativeSourcePath = path.relative(process.cwd(), sourceFilePath);
   context.report({
     node,
     messageId: "missingGellySourceFile",
-    data: { sourcePath: relSourcePath },
+    data: { sourcePath: relativeSourcePath },
   });
 }
 

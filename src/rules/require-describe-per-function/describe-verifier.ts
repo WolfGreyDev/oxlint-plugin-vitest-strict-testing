@@ -8,7 +8,7 @@ import type { TargetMeta } from "./ast-handlers.js";
 type MissingDescribeInfo = {
   readonly name: string;
   readonly meta: TargetMeta;
-  readonly relTestFile: string;
+  readonly relativeTestFile: string;
   readonly fileBase: string;
   readonly depth: number;
 };
@@ -16,7 +16,7 @@ type MissingDescribeInfo = {
 export type VerifyInfo = {
   readonly context: Context;
   readonly describeBlocks: Set<string>;
-  readonly relTestFile: string;
+  readonly relativeTestFile: string;
   readonly fileBase: string;
   readonly depth: number;
 };
@@ -52,9 +52,9 @@ function getMessageId(kind: TargetMeta["kind"]): string {
 
 function buildHelpText(info: MissingDescribeInfo): string {
   if (info.depth === ZERO_DEPTH) {
-    return `Add top-level 'describe("${info.name}", () => { ... })' to '${info.relTestFile}'`;
+    return `Add top-level 'describe("${info.name}", () => { ... })' to '${info.relativeTestFile}'`;
   }
-  return `Add 'describe("${info.name}", () => { ... })' inside root 'describe("${info.fileBase}", () => { ... })' in '${info.relTestFile}'`;
+  return `Add 'describe("${info.name}", () => { ... })' inside root 'describe("${info.fileBase}", () => { ... })' in '${info.relativeTestFile}'`;
 }
 
 function reportMissingDescribe(context: Context, info: MissingDescribeInfo): void {
@@ -65,7 +65,7 @@ function reportMissingDescribe(context: Context, info: MissingDescribeInfo): voi
     messageId,
     data: {
       name: info.name,
-      testFile: info.relTestFile,
+      testFile: info.relativeTestFile,
       kind: info.meta.kind.replace("exported ", ""),
       helpText,
     },
@@ -78,7 +78,7 @@ export function verifyTargetDescribes(targets: Map<string, TargetMeta>, info: Ve
       reportMissingDescribe(info.context, {
         name,
         meta,
-        relTestFile: info.relTestFile,
+        relativeTestFile: info.relativeTestFile,
         fileBase: info.fileBase,
         depth: info.depth,
       });
@@ -101,12 +101,12 @@ export function checkMissingDescribes(
   }
   const testCode = fs.readFileSync(config.testFile, "utf8");
   const describeBlocks = getDescribeBlocks(testCode);
-  const relTestFile = path.relative(process.cwd(), config.testFile);
+  const relativeTestFile = path.relative(process.cwd(), config.testFile);
   const fileBase = path.parse(context.filename).name.replace(/\.(test|spec)$/, "");
   verifyTargetDescribes(targets, {
     context,
     describeBlocks,
-    relTestFile,
+    relativeTestFile,
     fileBase,
     depth: config.depth,
   });
