@@ -8,6 +8,7 @@ import {
   getStringValue,
   isDescribeCall,
   isE2EFilePath,
+  isTestFile,
   resolveFilterConfig,
   resolveSourcePathConfig,
   shouldProcessFile,
@@ -71,10 +72,6 @@ function getRuleOptions(context: Context): Required<RuleOptions> {
   };
 }
 
-function isTestFile(filename: string): boolean {
-  return filename.endsWith(".test.ts") || filename.endsWith(".spec.ts");
-}
-
 function getDescribeName(node: ESTree.CallExpression): string | null {
   const firstArgument = node.arguments[0];
   return getStringValue(firstArgument);
@@ -116,7 +113,12 @@ function validateDescribe(node: ESTree.CallExpression, info: ValidationContext):
   });
 }
 
-function createDescribeVisitor(info: ValidationContext) {
+type DescribeVisitor = {
+  readonly CallExpression: (node: ESTree.CallExpression) => void;
+  readonly "CallExpression:exit": (node: ESTree.CallExpression) => void;
+};
+
+function createDescribeVisitor(info: ValidationContext): DescribeVisitor {
   let depth = 0;
   return {
     CallExpression(node: ESTree.CallExpression) {

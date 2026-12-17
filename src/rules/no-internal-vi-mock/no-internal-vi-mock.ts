@@ -4,6 +4,7 @@ import {
   getStringValue,
   isIdentifier,
   isMemberExpression,
+  isTestFile,
   resolveNoInternalViMockConfig,
   shouldProcessFile,
 } from "../../utils/index.js";
@@ -14,12 +15,6 @@ import type { FileFilterOptions } from "../../utils/index.js";
 export type NoInternalViMockOptions = FileFilterOptions & {
   readonly internalPrefixes?: readonly string[];
 };
-
-const TEST_FILE_PATTERN = /\.(test|spec)\.(js|ts|mjs|mts|jsx|tsx)$/;
-
-function isTestFile(filename: string): boolean {
-  return TEST_FILE_PATTERN.test(filename);
-}
 
 function isRelativeImport(importPath: string): boolean {
   return importPath.startsWith("./") || importPath.startsWith("../");

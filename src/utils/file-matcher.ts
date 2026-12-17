@@ -6,6 +6,13 @@ export type FileFilterOptions = {
   readonly exclude?: readonly string[];
 };
 
+const TEST_FILE_PATTERN = /\.(test|spec)\.(js|ts|mjs|mts|jsx|tsx)$/;
+const globRegexCache = new Map<string, RegExp>();
+
+export function isTestFile(filename: string): boolean {
+  return TEST_FILE_PATTERN.test(filename);
+}
+
 function normalizeToRelative(filePath: string): string {
   const normalized = filePath.replaceAll("\\", "/");
   if (path.isAbsolute(normalized)) {
@@ -14,18 +21,34 @@ function normalizeToRelative(filePath: string): string {
   return normalized.replace(/^\.\//, "");
 }
 
-function globToRegex(pattern: string): RegExp {
+function insertGlobPlaceholders(pattern: string): string {
   const clean = pattern.replaceAll("\\", "/").replace(/^\.\//, "");
-  const withPlaceholders = clean
+  return clean
+    .replace(/^\*\*\//, "__ROOT_GLOBSTAR__/")
     .replaceAll("/**/", "/__GLOBSTAR_SLASH__/")
     .replaceAll("**", "__GLOBSTAR__");
-  const escaped = withPlaceholders
+}
+
+function expandGlobRegex(withPlaceholders: string): string {
+  return withPlaceholders
     .replaceAll(/[.+^${}()|[\]\\]/g, String.raw`\$&`)
     .replaceAll("*", "[^/]*")
     .replaceAll("?", "[^/]")
+    .replaceAll("__ROOT_GLOBSTAR__/", String.raw`(?:.*\/)?`)
     .replaceAll("/__GLOBSTAR_SLASH__/", "(?:/|/.*/)")
     .replaceAll("__GLOBSTAR__", ".*");
-  return new RegExp(`^${escaped}$`);
+}
+
+function globToRegex(pattern: string): RegExp {
+  const cached = globRegexCache.get(pattern);
+  if (cached) {
+    return cached;
+  }
+  const placeholders = insertGlobPlaceholders(pattern);
+  const escaped = expandGlobRegex(placeholders);
+  const compiled = new RegExp(`^${escaped}$`);
+  globRegexCache.set(pattern, compiled);
+  return compiled;
 }
 
 function matchPattern(normalizedRelativePath: string, pattern: string): boolean {
