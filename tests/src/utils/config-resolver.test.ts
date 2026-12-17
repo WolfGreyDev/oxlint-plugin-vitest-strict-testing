@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  resolveDescribePerFunctionConfig,
   resolveEffectiveRecord,
   resolveFilterConfig,
+  resolveNoInternalViMockConfig,
   resolveSourcePathConfig,
   resolveTestPathConfig,
 } from "../../../src/utils/config-resolver.js";
@@ -162,6 +164,67 @@ describe("config-resolver", () => {
       const context = createFakeContext(settings);
       const result = resolveSourcePathConfig(context);
       expect(result.e2eDir).toBeNull();
+    });
+  });
+
+  describe("resolveNoInternalViMockConfig", () => {
+    test("defaults internalPrefixes when omitted", () => {
+      const context = createFakeContext({});
+      const result = resolveNoInternalViMockConfig(context);
+      expect(result.internalPrefixes).toStrictEqual(["@/", "~/", "#"]);
+    });
+
+    test("extracts internalPrefixes and filterOptions from settings", () => {
+      const settings = {
+        "vitest-strict-testing": {
+          internalPrefixes: ["custom@/", "shared@/"],
+          exclude: ["tests/mocks/**"],
+        },
+      };
+      const context = createFakeContext(settings);
+      const result = resolveNoInternalViMockConfig(context);
+      expect(result.internalPrefixes).toStrictEqual(["custom@/", "shared@/", "@/", "~/", "#"]);
+      expect(result.filterOptions.exclude).toStrictEqual(["tests/mocks/**"]);
+    });
+  });
+
+  describe("resolveDescribePerFunctionConfig", () => {
+    test("extracts default configuration when options are omitted", () => {
+      const context = createFakeContext({});
+      const result = resolveDescribePerFunctionConfig(context);
+      expect(result.depth).toBe(1);
+      expect(result.targetOptions.checkExports).toBe(true);
+      expect(result.targetOptions.checkInternalFunctions).toBe(true);
+      expect(result.targetOptions.checkInternalVariables).toBe(true);
+      expect(result.targetOptions.checkExportedVariables).toBe(false);
+      expect(result.pathOptions.testDir).toBe("tests");
+      expect(result.pathOptions.sourceDir).toBe("src");
+      expect(result.pathOptions.testSuffix).toBe(".test");
+    });
+
+    test("overrides defaults with provided settings and options", () => {
+      const settings = {
+        "vitest-strict-testing": {
+          testDir: "specs",
+          sourceDir: "source",
+          depth: 0,
+        },
+      };
+      const options = [
+        {
+          checkExports: false,
+          checkExportedVariables: true,
+          testSuffix: ".spec",
+        },
+      ];
+      const context = createFakeContext(settings, options);
+      const result = resolveDescribePerFunctionConfig(context);
+      expect(result.depth).toBe(0);
+      expect(result.targetOptions.checkExports).toBe(false);
+      expect(result.targetOptions.checkExportedVariables).toBe(true);
+      expect(result.pathOptions.testDir).toBe("specs");
+      expect(result.pathOptions.sourceDir).toBe("source");
+      expect(result.pathOptions.testSuffix).toBe(".spec");
     });
   });
 });

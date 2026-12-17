@@ -1,6 +1,10 @@
 import { defineRule } from "@oxlint/plugins";
 
-import { getTestFilePath, shouldProcessFile } from "../../utils/index.js";
+import {
+  getTestFilePath,
+  resolveDescribePerFunctionConfig,
+  shouldProcessFile,
+} from "../../utils/index.js";
 import {
   handleExportNamedDeclaration,
   handleInternalVariable,
@@ -18,86 +22,13 @@ export type RuleOptions = FileFilterOptions &
     readonly depth: number;
   };
 
-const DEFAULT_DEPTH = 1;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function parseOptionBoolean(
-  record: Record<string, unknown> | null,
-  key: string,
-  defaultValue = true,
-): boolean {
-  if (record && key in record) {
-    return record[key] !== false;
-  }
-  return defaultValue;
-}
-
-function parseOptionNumber(
-  record: Record<string, unknown> | null,
-  key: string,
-  defaultValue: number,
-): number {
-  if (record && typeof record[key] === "number") {
-    return record[key];
-  }
-  return defaultValue;
-}
-
-function parseStringArray(record: Record<string, unknown> | null, key: string): string[] {
-  if (!record || !Array.isArray(record[key])) {
-    return [];
-  }
-  return record[key].filter((item): item is string => typeof item === "string");
-}
-
-function parseString(
-  record: Record<string, unknown> | null,
-  key: string,
-  defaultValue: string,
-): string {
-  if (record && typeof record[key] === "string") {
-    return record[key];
-  }
-  return defaultValue;
-}
-
-function getFilterOptions(record: Record<string, unknown> | null): Required<FileFilterOptions> {
-  return {
-    include: parseStringArray(record, "include"),
-    exclude: parseStringArray(record, "exclude"),
-  };
-}
-
-function getPathOptions(record: Record<string, unknown> | null): TestPathOptions {
-  return {
-    include: parseStringArray(record, "include"),
-    exclude: parseStringArray(record, "exclude"),
-    testDir: parseString(record, "testDir", "tests/src"),
-    sourceDir: parseString(record, "sourceDir", "src"),
-    testSuffix: parseString(record, "testSuffix", ".test"),
-  };
-}
-
-function getTargetOptions(record: Record<string, unknown> | null): TargetHandlerOptions {
-  return {
-    checkExports: parseOptionBoolean(record, "checkExports", true),
-    checkExportedVariables: parseOptionBoolean(record, "checkExportedVariables", false),
-    checkInternalFunctions: parseOptionBoolean(record, "checkInternalFunctions", true),
-    checkInternalVariables: parseOptionBoolean(record, "checkInternalVariables", true),
-  };
-}
-
 function getRuleOptions(context: Context): RuleOptions {
-  const first = context.options[0];
-  const record = isRecord(first) ? first : null;
+  const config = resolveDescribePerFunctionConfig(context);
   return {
-    ...getFilterOptions(record),
-    ...getPathOptions(record),
-    ...getTargetOptions(record),
-    depth: parseOptionNumber(record, "depth", DEFAULT_DEPTH),
+    ...config.filter,
+    ...config.pathOptions,
+    ...config.targetOptions,
+    depth: config.depth,
   };
 }
 

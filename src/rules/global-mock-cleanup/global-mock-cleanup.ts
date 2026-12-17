@@ -3,7 +3,7 @@ import { defineRule } from "@oxlint/plugins";
 import {
   isIdentifier,
   isMemberExpression,
-  parseFilterOptions,
+  resolveFilterConfig,
   shouldProcessFile,
 } from "../../utils/index.js";
 
@@ -72,7 +72,7 @@ export const globalMockCleanupRule: Rule = defineRule({
     },
   },
   create(context: Context) {
-    const options = parseFilterOptions(context.options[0]);
+    const options = resolveFilterConfig(context);
     if (!isTestFile(context.filename) || !shouldProcessFile(context.filename, options)) {
       return {};
     }
