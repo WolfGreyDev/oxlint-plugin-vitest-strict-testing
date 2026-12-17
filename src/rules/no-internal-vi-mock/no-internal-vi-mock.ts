@@ -1,9 +1,9 @@
 import { defineRule } from "@oxlint/plugins";
 
 import {
+  getStringValue,
   isIdentifier,
   isMemberExpression,
-  isStringLiteral,
   resolveNoInternalViMockConfig,
   shouldProcessFile,
 } from "../../utils/index.js";
@@ -63,10 +63,11 @@ function checkCallExpression(
     return;
   }
   const firstArgument = node.arguments[0];
-  if (!isStringLiteral(firstArgument)) {
+  const moduleSpecifier = getStringValue(firstArgument);
+  if (!moduleSpecifier) {
     return;
   }
-  if (isInternalModule(firstArgument.value, internalPrefixes)) {
+  if (isInternalModule(moduleSpecifier, internalPrefixes)) {
     reportInternalModule(node, context);
   }
 }
