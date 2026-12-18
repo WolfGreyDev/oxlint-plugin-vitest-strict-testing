@@ -22,10 +22,22 @@ describe("E2E no-internal-vi-mock", () => {
   test(
     "fails with exit code 1 when mocking internal module path",
     () => {
-      const result = runOxlintFixturePath("fixtures/invalid/no-internal-vi-mock.test.ts", ruleName);
+      const expectedViolationCount = 10;
+      const result = runOxlintFixturePath(
+        "fixtures/invalid/no-internal-vi-mock/sample.test.ts",
+        ruleName,
+      );
       expect(result.status).toBe(EXIT_CODE_FAILURE);
       expect(result.stdout).toContain("no-internal-vi-mock");
-      expect(result.stdout).toContain("Internal modules cannot be mocked with vi.mock()");
+      const matchedViolations =
+        result.stdout.match(
+          /Internal modules cannot be mocked with vi\.(?:mock|doMock|importMock)\(\)/g,
+        ) ?? [];
+      expect(matchedViolations).toHaveLength(expectedViolationCount);
+      const matchedRecommendations =
+        result.stdout.match(/Use namespace imports with vi\.spyOn\(Module, 'method'\) instead/g) ??
+        [];
+      expect(matchedRecommendations).toHaveLength(expectedViolationCount);
     },
     CLI_TEST_TIMEOUT,
   );

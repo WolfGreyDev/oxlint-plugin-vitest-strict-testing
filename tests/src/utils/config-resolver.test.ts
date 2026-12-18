@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  DEFAULT_INTERNAL_PREFIXES,
   resolveDescribePerFunctionConfig,
   resolveEffectiveRecord,
   resolveFilterConfig,
@@ -20,6 +21,12 @@ function createFakeContext(settings: unknown, options: unknown[] = []): Context 
 }
 
 describe("config-resolver", () => {
+  describe("DEFAULT_INTERNAL_PREFIXES", () => {
+    test("defines standard base alias prefixes", () => {
+      expect(DEFAULT_INTERNAL_PREFIXES).toStrictEqual(["@/", "~/", "#"]);
+    });
+  });
+
   describe("resolveEffectiveRecord", () => {
     test("returns rule options when no settings exist", () => {
       const context = createFakeContext(undefined, [{ testDir: "specs" }]);
@@ -168,8 +175,30 @@ describe("config-resolver", () => {
   });
 
   describe("resolveNoInternalViMockConfig", () => {
-    test("defaults internalPrefixes when omitted", () => {
+    test("defaults internalPrefixes using default sourceDir when omitted", () => {
       const context = createFakeContext({});
+      const result = resolveNoInternalViMockConfig(context);
+      expect(result.internalPrefixes).toStrictEqual(["@/", "~/", "#", "src/"]);
+    });
+
+    test("derives source prefix dynamically from configured sourceDir", () => {
+      const settings = {
+        "vitest-strict-testing": {
+          sourceDir: "lib",
+        },
+      };
+      const context = createFakeContext(settings);
+      const result = resolveNoInternalViMockConfig(context);
+      expect(result.internalPrefixes).toStrictEqual(["@/", "~/", "#", "lib/"]);
+    });
+
+    test("handles empty sourceDir setting by omitting source prefix", () => {
+      const settings = {
+        "vitest-strict-testing": {
+          sourceDir: "",
+        },
+      };
+      const context = createFakeContext(settings);
       const result = resolveNoInternalViMockConfig(context);
       expect(result.internalPrefixes).toStrictEqual(["@/", "~/", "#"]);
     });
@@ -177,13 +206,20 @@ describe("config-resolver", () => {
     test("extracts internalPrefixes and filterOptions from settings", () => {
       const settings = {
         "vitest-strict-testing": {
-          internalPrefixes: ["custom@/", "shared@/"],
+          internalPrefixes: ["custom-prefix", "alias/"],
           exclude: ["tests/mocks/**"],
         },
       };
       const context = createFakeContext(settings);
       const result = resolveNoInternalViMockConfig(context);
-      expect(result.internalPrefixes).toStrictEqual(["custom@/", "shared@/", "@/", "~/", "#"]);
+      expect(result.internalPrefixes).toStrictEqual([
+        "custom-prefix/",
+        "alias/",
+        "@/",
+        "~/",
+        "#",
+        "src/",
+      ]);
       expect(result.filterOptions.exclude).toStrictEqual(["tests/mocks/**"]);
     });
   });

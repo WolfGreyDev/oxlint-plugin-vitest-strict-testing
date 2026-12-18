@@ -1,16 +1,21 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  extractModuleSpecifier,
+  getLeadingString,
+  getMemberPropertyName,
   getRootCallee,
   getStringValue,
   isCallExpression,
   isDescribeCall,
   isIdentifier,
+  isImportExpression,
   isMemberExpression,
   isRuleTesterRunCall,
   isStringLiteral,
   isTemplateLiteral,
   isTestCall,
+  isViObject,
 } from "../../../src/utils/ast-guards.js";
 
 import type { ESTree } from "@oxlint/plugins";
@@ -495,6 +500,235 @@ describe("ast-guards", () => {
         arguments: [],
       } as unknown as ESTree.CallExpression;
       expect(isRuleTesterRunCall(callNode)).toBe(false);
+    });
+  });
+
+  describe("isImportExpression", () => {
+    test("returns true for ImportExpression node", () => {
+      const node: Node = {
+        type: "ImportExpression",
+        source: { type: "Literal", value: "./service" },
+        options: null,
+        phase: null,
+      };
+      expect(isImportExpression(node)).toBe(true);
+    });
+
+    test("returns false for non-ImportExpression node", () => {
+      const node: Node = {
+        type: "CallExpression",
+        callee: { type: "Identifier", name: "import" },
+        arguments: [],
+        optional: false,
+      };
+      expect(isImportExpression(node)).toBe(false);
+    });
+
+    test("returns false for null and undefined", () => {
+      expect(isImportExpression(null)).toBe(false);
+      expect(isImportExpression(undefined)).toBe(false);
+    });
+
+    test("returns false for non-node objects and primitives", () => {
+      const emptyObject: Node = { type: "Unknown" };
+      const primitiveValue = "import" as unknown as Node;
+      expect(isImportExpression(emptyObject)).toBe(false);
+      expect(isImportExpression(primitiveValue)).toBe(false);
+    });
+  });
+
+  describe("getLeadingString", () => {
+    test("returns null for null or undefined node", () => {
+      expect(getLeadingString(null)).toBeNull();
+      expect(getLeadingString(undefined)).toBeNull();
+    });
+
+    test("returns string value for string Literal", () => {
+      const node = { type: "Literal", value: "./service" } as unknown as ESTree.Node;
+      expect(getLeadingString(node)).toBe("./service");
+    });
+
+    test("returns null for non-string Literal", () => {
+      const node = { type: "Literal", value: 123 } as unknown as ESTree.Node;
+      expect(getLeadingString(node)).toBeNull();
+    });
+
+    test("returns cooked string value for simple TemplateLiteral", () => {
+      const node = {
+        type: "TemplateLiteral",
+        expressions: [],
+        quasis: [
+          {
+            type: "TemplateElement",
+            value: { cooked: "@/utils/format", raw: "@/utils/format" },
+          },
+        ],
+      } as unknown as ESTree.Node;
+      expect(getLeadingString(node)).toBe("@/utils/format");
+    });
+
+    test("returns raw string value when cooked is null in TemplateLiteral", () => {
+      const node = {
+        type: "TemplateLiteral",
+        expressions: [],
+        quasis: [
+          {
+            type: "TemplateElement",
+            value: { cooked: null, raw: "#shared/api" },
+          },
+        ],
+      } as unknown as ESTree.Node;
+      expect(getLeadingString(node)).toBe("#shared/api");
+    });
+
+    test("returns first quasi string value for TemplateLiteral with expressions", () => {
+      const node = {
+        type: "TemplateLiteral",
+        expressions: [{ type: "Identifier", name: "name" }],
+        quasis: [
+          {
+            type: "TemplateElement",
+            value: { cooked: "./services/", raw: "./services/" },
+          },
+          {
+            type: "TemplateElement",
+            value: { cooked: "", raw: "" },
+          },
+        ],
+      } as unknown as ESTree.Node;
+      expect(getLeadingString(node)).toBe("./services/");
+    });
+
+    test("returns null for TemplateLiteral with empty quasis array", () => {
+      const node = {
+        type: "TemplateLiteral",
+        expressions: [],
+        quasis: [],
+      } as unknown as ESTree.Node;
+      expect(getLeadingString(node)).toBeNull();
+    });
+
+    test("returns null for non-Literal and non-TemplateLiteral nodes", () => {
+      const node = { type: "Identifier", name: "myMod" } as unknown as ESTree.Node;
+      expect(getLeadingString(node)).toBeNull();
+    });
+  });
+
+  describe("isViObject", () => {
+    test("returns true for Identifier named vi", () => {
+      const node = { type: "Identifier", name: "vi" } as unknown as ESTree.Node;
+      expect(isViObject(node)).toBe(true);
+    });
+
+    test("returns true for Identifier named vitest", () => {
+      const node = { type: "Identifier", name: "vitest" } as unknown as ESTree.Node;
+      expect(isViObject(node)).toBe(true);
+    });
+
+    test("returns false for other Identifiers and non-Identifiers", () => {
+      const otherIdentifier = { type: "Identifier", name: "jest" } as unknown as ESTree.Node;
+      const literal = { type: "Literal", value: "vi" } as unknown as ESTree.Node;
+      expect(isViObject(otherIdentifier)).toBe(false);
+      expect(isViObject(literal)).toBe(false);
+    });
+  });
+
+  describe("getMemberPropertyName", () => {
+    test("returns identifier name for uncomputed member expression", () => {
+      const member = {
+        type: "MemberExpression",
+        object: { type: "Identifier", name: "vi" },
+        property: { type: "Identifier", name: "mock" },
+        computed: false,
+      } as unknown as ESTree.MemberExpression;
+      expect(getMemberPropertyName(member)).toBe("mock");
+    });
+
+    test("returns literal value for computed string literal member expression", () => {
+      const member = {
+        type: "MemberExpression",
+        object: { type: "Identifier", name: "vi" },
+        property: { type: "Literal", value: "doMock" },
+        computed: true,
+      } as unknown as ESTree.MemberExpression;
+      expect(getMemberPropertyName(member)).toBe("doMock");
+    });
+
+    test("returns string value for computed template literal member expression", () => {
+      const member = {
+        type: "MemberExpression",
+        object: { type: "Identifier", name: "vi" },
+        property: {
+          type: "TemplateLiteral",
+          expressions: [],
+          quasis: [{ type: "TemplateElement", value: { cooked: "importMock", raw: "importMock" } }],
+        },
+        computed: true,
+      } as unknown as ESTree.MemberExpression;
+      expect(getMemberPropertyName(member)).toBe("importMock");
+    });
+
+    test("returns null for non-string computed properties", () => {
+      const member = {
+        type: "MemberExpression",
+        object: { type: "Identifier", name: "vi" },
+        property: { type: "Literal", value: 123 },
+        computed: true,
+      } as unknown as ESTree.MemberExpression;
+      expect(getMemberPropertyName(member)).toBeNull();
+    });
+
+    test("returns null for uncomputed member expression with non-identifier property", () => {
+      const member = {
+        type: "MemberExpression",
+        object: { type: "Identifier", name: "vi" },
+        property: { type: "Literal", value: "mock" },
+        computed: false,
+      } as unknown as ESTree.MemberExpression;
+      expect(getMemberPropertyName(member)).toBeNull();
+    });
+  });
+
+  describe("extractModuleSpecifier", () => {
+    test("returns null for null or undefined argument", () => {
+      expect(extractModuleSpecifier(null)).toBeNull();
+      expect(extractModuleSpecifier(undefined)).toBeNull();
+    });
+
+    test("extracts string from StringLiteral", () => {
+      const arg = { type: "Literal", value: "./service" } as unknown as ESTree.Node;
+      expect(extractModuleSpecifier(arg)).toBe("./service");
+    });
+
+    test("extracts string from TemplateLiteral with or without expressions", () => {
+      const staticTemplate = {
+        type: "TemplateLiteral",
+        expressions: [],
+        quasis: [{ type: "TemplateElement", value: { cooked: "./service", raw: "./service" } }],
+      } as unknown as ESTree.Node;
+      const dynamicTemplate = {
+        type: "TemplateLiteral",
+        expressions: [{ type: "Identifier", name: "name" }],
+        quasis: [{ type: "TemplateElement", value: { cooked: "./service/", raw: "./service/" } }],
+      } as unknown as ESTree.Node;
+
+      expect(extractModuleSpecifier(staticTemplate)).toBe("./service");
+      expect(extractModuleSpecifier(dynamicTemplate)).toBe("./service/");
+    });
+
+    test("extracts specifier from dynamic import expression", () => {
+      const importExpr = {
+        type: "ImportExpression",
+        source: { type: "Literal", value: "./local-service" },
+      } as unknown as ESTree.Node;
+      expect(extractModuleSpecifier(importExpr)).toBe("./local-service");
+    });
+
+    test("returns null for unextractable arguments like numbers or identifiers", () => {
+      const numNode = { type: "Literal", value: 123 } as unknown as ESTree.Node;
+      const idNode = { type: "Identifier", name: "dynamicVar" } as unknown as ESTree.Node;
+      expect(extractModuleSpecifier(numNode)).toBeNull();
+      expect(extractModuleSpecifier(idNode)).toBeNull();
     });
   });
 });

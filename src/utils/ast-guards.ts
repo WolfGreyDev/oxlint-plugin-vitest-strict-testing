@@ -122,6 +122,10 @@ export function isTemplateLiteral(node: Node | null | undefined): node is ESTree
   return isNode(node) && node.type === "TemplateLiteral";
 }
 
+export function isImportExpression(node: Node | null | undefined): node is ESTree.ImportExpression {
+  return isNode(node) && node.type === "ImportExpression";
+}
+
 function getLiteralString(node: ESTree.Node): string | null {
   if (isStringLiteral(node)) {
     return node.value;
@@ -139,9 +143,55 @@ function getTemplateLiteralString(node: ESTree.Node): string | null {
   return getTemplateElementValue(node.quasis[0]);
 }
 
+function getFirstQuasiString(node: ESTree.TemplateLiteral): string | null {
+  if (node.quasis.length === 0) {
+    return null;
+  }
+  return getTemplateElementValue(node.quasis[0]);
+}
+
+export function getLeadingString(node: ESTree.Node | null | undefined): string | null {
+  if (!node) {
+    return null;
+  }
+  if (isStringLiteral(node)) {
+    return node.value;
+  }
+  if (isTemplateLiteral(node)) {
+    return getFirstQuasiString(node);
+  }
+  return null;
+}
+
 export function getStringValue(node: ESTree.Node | null | undefined): string | null {
   if (!node) {
     return null;
   }
   return getLiteralString(node) ?? getTemplateLiteralString(node);
+}
+
+export function isViObject(node: ESTree.Node): boolean {
+  return isIdentifier(node) && (node.name === "vi" || node.name === "vitest");
+}
+
+export function getMemberPropertyName(node: ESTree.MemberExpression): string | null {
+  if (node.computed) {
+    return getStringValue(node.property);
+  }
+  if (isIdentifier(node.property)) {
+    return node.property.name;
+  }
+  return null;
+}
+
+export function extractModuleSpecifier(
+  argumentNode: ESTree.Node | null | undefined,
+): string | null {
+  if (!argumentNode) {
+    return null;
+  }
+  if (isImportExpression(argumentNode)) {
+    return getLeadingString(argumentNode.source);
+  }
+  return getLeadingString(argumentNode);
 }
