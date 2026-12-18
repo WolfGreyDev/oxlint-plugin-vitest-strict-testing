@@ -8,7 +8,7 @@ export type FileFilterOptions = {
   readonly exclude?: readonly string[];
 };
 
-const TEST_FILE_PATTERN = /\.(test|spec)\.(js|ts|mjs|mts|jsx|tsx)$/;
+const TEST_FILE_PATTERN = /\.(test|spec)\.([cm]?[jt]sx?)$/;
 const globRegexCache = new Map<string, RegExp>();
 
 export function isTestFile(filename: string): boolean {
@@ -98,4 +98,28 @@ export function isE2EFilePath(filePath: string, e2eDir?: string | null): boolean
   }
   const normalized = normalizeToRelative(filePath);
   return normalized.startsWith(`${e2eDir}/`) || normalized.includes(`/${e2eDir}/`);
+}
+
+function isBareRelative(importPath: string): boolean {
+  return importPath === "." || importPath === "..";
+}
+
+function isPrefixedRelative(importPath: string): boolean {
+  return (
+    importPath.startsWith("./") ||
+    importPath.startsWith("../") ||
+    importPath.startsWith(".\\") ||
+    importPath.startsWith("..\\")
+  );
+}
+
+export function isRelativeImport(importPath: string): boolean {
+  return isBareRelative(importPath) || isPrefixedRelative(importPath);
+}
+
+export function isInternalModule(importPath: string, internalPrefixes: readonly string[]): boolean {
+  if (isRelativeImport(importPath)) {
+    return true;
+  }
+  return internalPrefixes.some((prefix) => importPath.startsWith(prefix));
 }

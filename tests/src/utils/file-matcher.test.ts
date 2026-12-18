@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 
 import {
   isE2EFilePath,
+  isInternalModule,
+  isRelativeImport,
   isTestFile,
   parseFilterOptions,
   shouldProcessFile,
@@ -57,6 +59,8 @@ describe("file-matcher", () => {
       expect(isTestFile("utils.spec.mjs")).toBe(true);
       expect(isTestFile("helper.test.mts")).toBe(true);
       expect(isTestFile("component.spec.jsx")).toBe(true);
+      expect(isTestFile("button.test.cjs")).toBe(true);
+      expect(isTestFile("helper.spec.cts")).toBe(true);
     });
 
     test("rejects non-test files", () => {
@@ -121,6 +125,61 @@ describe("file-matcher", () => {
 
     test("returns false for standard unit test file", () => {
       expect(isE2EFilePath("tests/src/utils/ast-guards.test.ts", "tests/e2e")).toBe(false);
+    });
+  });
+
+  describe("isRelativeImport", () => {
+    test("returns true for bare dot and double dot specifiers", () => {
+      expect(isRelativeImport(".")).toBe(true);
+      expect(isRelativeImport("..")).toBe(true);
+    });
+
+    test("returns true for POSIX relative paths", () => {
+      expect(isRelativeImport("./service")).toBe(true);
+      expect(isRelativeImport("../utils/logger")).toBe(true);
+    });
+
+    test("returns true for Windows relative paths", () => {
+      expect(isRelativeImport(String.raw`.\service`)).toBe(true);
+      expect(isRelativeImport(String.raw`..\utils\logger`)).toBe(true);
+    });
+
+    test("returns false for non-relative module specifiers", () => {
+      expect(isRelativeImport("axios")).toBe(false);
+      expect(isRelativeImport("@/components/Modal")).toBe(false);
+      expect(isRelativeImport("src/services/logger")).toBe(false);
+      expect(isRelativeImport("node:fs")).toBe(false);
+    });
+  });
+
+  describe("isInternalModule", () => {
+    const prefixes = ["@/", "~/", "#", "src/"];
+
+    test("returns true for any relative import", () => {
+      expect(isInternalModule("./local", prefixes)).toBe(true);
+      expect(isInternalModule("../parent", prefixes)).toBe(true);
+      expect(isInternalModule(".", prefixes)).toBe(true);
+      expect(isInternalModule(String.raw`.\win`, prefixes)).toBe(true);
+    });
+
+    test("returns true when path starts with configured internal prefix", () => {
+      expect(isInternalModule("@/components/Button", prefixes)).toBe(true);
+      expect(isInternalModule("~/services/api", prefixes)).toBe(true);
+      expect(isInternalModule("#shared/constants", prefixes)).toBe(true);
+      expect(isInternalModule("src/utils/format", prefixes)).toBe(true);
+    });
+
+    test("returns true for custom prefixes", () => {
+      const customPrefixes = ["custom-prefix/", "alias/"];
+      expect(isInternalModule("custom-prefix/module", customPrefixes)).toBe(true);
+      expect(isInternalModule("alias/service", customPrefixes)).toBe(true);
+    });
+
+    test("returns false for external third-party or built-in packages", () => {
+      expect(isInternalModule("axios", prefixes)).toBe(false);
+      expect(isInternalModule("react", prefixes)).toBe(false);
+      expect(isInternalModule("node:fs", prefixes)).toBe(false);
+      expect(isInternalModule("@aws-sdk/client-s3", prefixes)).toBe(false);
     });
   });
 });

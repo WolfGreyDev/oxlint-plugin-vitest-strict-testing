@@ -21,11 +21,14 @@ describe("no-internal-vi-mock", () => {
         { code: "vi.mock('axios', () => ({}));", filename: "tests/example.test.ts" },
         { code: "vi.mock('react', () => ({}));", filename: "tests/example.spec.ts" },
         { code: "vi.mock('node:fs', () => ({}));", filename: "tests/example.test.tsx" },
+        { code: "vi.mock(import('axios'), () => ({}));", filename: "tests/example.test.ts" },
+        { code: "vi.doMock('stripe', () => ({}));", filename: "tests/example.test.ts" },
+        { code: "vi.doMock(import('axios'), () => ({}));", filename: "tests/example.test.ts" },
+        { code: "vi.importMock('node:fs');", filename: "tests/example.test.ts" },
         { code: "vi.spyOn(TokenService, 'verify');", filename: "tests/example.test.ts" },
         { code: "vi.fn();", filename: "tests/example.test.ts" },
         { code: "other.mock('./local', () => ({}));", filename: "tests/example.test.ts" },
         { code: "mock('./local', () => ({}));", filename: "tests/example.test.ts" },
-        { code: "vi['mock']('./local', () => ({}));", filename: "tests/example.test.ts" },
         { code: "vi.mock();", filename: "tests/example.test.ts" },
         { code: "vi.mock(dynamicVariable, () => ({}));", filename: "tests/example.test.ts" },
         { code: "vi.mock(123, () => ({}));", filename: "tests/example.test.ts" },
@@ -46,6 +49,36 @@ describe("no-internal-vi-mock", () => {
       invalid: [
         {
           code: "vi.mock('./local-helper', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock(import('./local-helper'), () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.doMock('./local-helper', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.importMock('./local-helper');",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi['mock']('./local', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi[`mock`]('./local', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi['doMock']('@/components/Modal', () => ({}));",
           filename: "tests/example.test.ts",
           errors: [{ messageId: "noInternalViMock" }],
         },
@@ -80,6 +113,26 @@ describe("no-internal-vi-mock", () => {
           errors: [{ messageId: "noInternalViMock" }],
         },
         {
+          code: "vi.mock('src/services/logger', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('.', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('..', () => ({}));",
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: String.raw`vi.mock('.\\win-helper', () => ({}));`,
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
           code: "vi.mock('custom-prefix/models/token', () => ({}));",
           filename: "tests/example.test.ts",
           options: [{ internalPrefixes: ["custom-prefix/"] }],
@@ -97,8 +150,23 @@ describe("no-internal-vi-mock", () => {
           errors: [{ messageId: "noInternalViMock" }],
         },
         {
+          code: `vi.mock(\`./relative-module/\${${["n", "a", "m", "e"].join("")}}\`, () => ({}));`,
+          filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
           code: "vi.mock(`@/shared/util`, () => ({}));",
           filename: "tests/example.test.ts",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('./local-helper', () => ({}));",
+          filename: "tests/example.test.cjs",
+          errors: [{ messageId: "noInternalViMock" }],
+        },
+        {
+          code: "vi.mock('./local-helper', () => ({}));",
+          filename: "tests/example.test.cts",
           errors: [{ messageId: "noInternalViMock" }],
         },
       ],

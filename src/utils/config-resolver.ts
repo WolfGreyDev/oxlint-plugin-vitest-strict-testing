@@ -95,15 +95,33 @@ export function resolveSourcePathConfig(context: Context): SourcePathOptions {
   };
 }
 
+export const DEFAULT_INTERNAL_PREFIXES = ["@/", "~/", "#"] as const;
+
+function buildSourcePrefix(sourceDir: string): string {
+  const clean = sourceDir.replaceAll("\\", "/").replaceAll(/^\/+|\/+$/g, "");
+  return clean.length > 0 ? `${clean}/` : "";
+}
+
+function ensureTrailingSlash(prefix: string): string {
+  return prefix.endsWith("/") ? prefix : `${prefix}/`;
+}
+
+function resolveInternalPrefixes(merged: Record<string, unknown>): readonly string[] {
+  const custom = (parseStringArray(merged, "internalPrefixes") ?? []).map(ensureTrailingSlash);
+  const sourcePrefix = buildSourcePrefix(resolveSourceDir(merged));
+  const basePrefixes = sourcePrefix
+    ? [...DEFAULT_INTERNAL_PREFIXES, sourcePrefix]
+    : [...DEFAULT_INTERNAL_PREFIXES];
+  return [...custom, ...basePrefixes];
+}
+
 export function resolveNoInternalViMockConfig(context: Context): {
   readonly filterOptions: FileFilterOptions;
   readonly internalPrefixes: readonly string[];
 } {
   const merged = resolveEffectiveRecord(context);
   const filterOptions = extractFilter(merged);
-  const prefixes = parseStringArray(merged, "internalPrefixes");
-  const internalPrefixes =
-    prefixes && prefixes.length > 0 ? [...prefixes, "@/", "~/", "#"] : (["@/", "~/", "#"] as const);
+  const internalPrefixes = resolveInternalPrefixes(merged);
   return { filterOptions, internalPrefixes };
 }
 

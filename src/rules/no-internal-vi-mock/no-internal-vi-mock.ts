@@ -1,51 +1,47 @@
 import { defineRule } from "@oxlint/plugins";
 
 import {
-  getStringValue,
-  isIdentifier,
+  extractModuleSpecifier,
+  getMemberPropertyName,
+  isInternalModule,
   isMemberExpression,
   isTestFile,
+  isViObject,
   resolveNoInternalViMockConfig,
   shouldProcessFile,
 } from "../../utils/index.js";
 
 import type { Context, ESTree, Rule } from "@oxlint/plugins";
-import type { FileFilterOptions } from "../../utils/index.js";
 
-export type NoInternalViMockOptions = FileFilterOptions & {
-  readonly internalPrefixes?: readonly string[];
-};
+export type { NoInternalViMockOptions } from "./types.js";
 
-function isRelativeImport(importPath: string): boolean {
-  return importPath.startsWith("./") || importPath.startsWith("../");
+function isTargetMockMethod(methodName: string): boolean {
+  return methodName === "mock" || methodName === "doMock" || methodName === "importMock";
 }
 
-function isInternalModule(importPath: string, internalPrefixes: readonly string[]): boolean {
-  if (isRelativeImport(importPath)) {
-    return true;
+function isViCallee(callee: ESTree.Node): callee is ESTree.MemberExpression {
+  return isMemberExpression(callee) && isViObject(callee.object);
+}
+
+function resolveMockMethod(propertyName: string | null): string | null {
+  if (propertyName && isTargetMockMethod(propertyName)) {
+    return propertyName;
   }
-  return internalPrefixes.some((root) => importPath.startsWith(root));
+  return null;
 }
 
-function isViObject(node: ESTree.Node): boolean {
-  return isIdentifier(node) && node.name === "vi";
-}
-
-function isMockProperty(node: ESTree.Node): boolean {
-  return isIdentifier(node) && node.name === "mock";
-}
-
-function isViMockCall(callee: ESTree.Node): boolean {
-  if (!isMemberExpression(callee)) {
-    return false;
+function getViMockMethod(callee: ESTree.Node): string | null {
+  if (!isViCallee(callee)) {
+    return null;
   }
-  return isViObject(callee.object) && isMockProperty(callee.property);
+  return resolveMockMethod(getMemberPropertyName(callee));
 }
 
-function reportInternalModule(node: ESTree.CallExpression, context: Context): void {
+function reportInternalModule(node: ESTree.CallExpression, context: Context, method: string): void {
   context.report({
     node,
     messageId: "noInternalViMock",
+    data: { method },
   });
 }
 
@@ -54,17 +50,15 @@ function checkCallExpression(
   context: Context,
   internalPrefixes: readonly string[],
 ): void {
-  if (!isViMockCall(node.callee)) {
+  const method = getViMockMethod(node.callee);
+  if (!method) {
     return;
   }
-  const firstArgument = node.arguments[0];
-  const moduleSpecifier = getStringValue(firstArgument);
-  if (!moduleSpecifier) {
+  const moduleSpecifier = extractModuleSpecifier(node.arguments[0]);
+  if (!moduleSpecifier || !isInternalModule(moduleSpecifier, internalPrefixes)) {
     return;
   }
-  if (isInternalModule(moduleSpecifier, internalPrefixes)) {
-    reportInternalModule(node, context);
-  }
+  reportInternalModule(node, context, method);
 }
 
 export const noInternalViMockRule: Rule = defineRule({
@@ -88,7 +82,7 @@ export const noInternalViMockRule: Rule = defineRule({
     ],
     messages: {
       noInternalViMock:
-        "Internal modules cannot be mocked with vi.mock() as it poisons the shared ESM cache. Use vi.spyOn() instead.",
+        "Internal modules cannot be mocked with vi.{{ method }}().\nhelp: Under isolate: false, mocking internal files poisons the shared ESM cache. Use namespace imports with vi.spyOn(Module, 'method') instead.",
     },
   },
   create(context: Context) {
