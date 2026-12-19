@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.4](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/compare/v1.0.3...v1.0.4) (2026-12-19)
+
+
+### Bug Fixes
+
+* **no-internal-vi-mock:** prevent ESM cache poisoning across all mock methods and signatures ([4591b56](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/commit/4591b56b6bb061802c81c16cb1640d8e16275880))
+
 ## [1.0.3](https://github.com/WolfGreyDev/oxlint-plugin-vitest-strict-testing/compare/v1.0.2...v1.0.3) (2026-12-17)
 
 
